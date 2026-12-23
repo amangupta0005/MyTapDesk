@@ -29,9 +29,10 @@ export function BrandShareCard({ publicId, slug, name, baseUrl }: BrandShareCard
   }, [baseUrl, origin]);
 
   const effectiveBase = origin || "http://localhost:3000";
-  const brandUrl = `${effectiveBase}/b/${slug || publicId}`;
-  const nfcUrl = `${effectiveBase}/r/${publicId}?s=nfc`;
-  const qrUrl = `${effectiveBase}/r/${publicId}?s=qr`;
+  const routeKey = slug || publicId;
+  const brandUrl = `${effectiveBase}/b/${routeKey}`;
+  const nfcUrl = `${effectiveBase}/r/${routeKey}?s=nfc`;
+  const qrUrl = `${effectiveBase}/r/${routeKey}?s=qr`;
 
   useEffect(() => {
     let active = true;

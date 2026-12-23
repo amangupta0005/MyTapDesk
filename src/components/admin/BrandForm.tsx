@@ -239,15 +239,22 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
 
             <div className="sm:col-span-2">
               <label className="mb-1 block text-sm font-medium text-slate-700">
-                Custom Brand Page URL Name (optional)
+                Custom URL Name / Slug {savedBrand?.slug ? "(locked permanently)" : "(optional, set once)"}
               </label>
-              <div className="flex items-center overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+              <div
+                className={`flex items-center overflow-hidden rounded-lg border border-slate-300 ${
+                  savedBrand?.slug
+                    ? "bg-slate-100 text-slate-500"
+                    : "bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10"
+                }`}
+              >
                 <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 whitespace-nowrap">
-                  /b/
+                  /b/ &amp; /r/
                 </span>
                 <input
                   type="text"
                   value={slug}
+                  disabled={Boolean(savedBrand?.slug)}
                   onChange={(e) =>
                     setSlug(
                       e.target.value
@@ -257,13 +264,23 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                     )
                   }
                   placeholder="your-brand-name"
-                  className="w-full px-3 py-2 text-sm font-mono outline-none"
+                  className="w-full px-3 py-2 text-sm font-mono outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
                 />
               </div>
               <p className="mt-1 text-xs text-slate-400">
-                Only changes your shareable Brand Page link (e.g.{" "}
-                <code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>). NFC &amp; QR
-                stand links always keep the permanent Brand ID.
+                {savedBrand?.slug ? (
+                  <>
+                    Locked permanently to <code>{savedBrand.slug}</code> so your Brand Page, NFC
+                    tags, and printed QR codes never break.
+                  </>
+                ) : (
+                  <>
+                    Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
+                    NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
+                    and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).
+                    <strong> Once saved, it cannot be changed.</strong>
+                  </>
+                )}
               </p>
               {renderFieldError("slug")}
             </div>

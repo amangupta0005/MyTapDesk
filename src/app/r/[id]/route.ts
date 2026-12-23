@@ -27,7 +27,9 @@ export async function GET(
 
   try {
     await connectToDatabase();
-    brand = await Brand.findOne({ publicId })
+    brand = await Brand.findOne({
+      $or: [{ publicId }, { slug: publicId }],
+    })
       .select("_id publicId mode status googleReviewUrl")
       .lean();
   } catch (err) {

@@ -7,11 +7,12 @@ import { CopyButton } from "./CopyButton";
 
 interface BrandShareCardProps {
   publicId: string;
+  slug?: string;
   name: string;
   baseUrl?: string;
 }
 
-export function BrandShareCard({ publicId, name, baseUrl }: BrandShareCardProps) {
+export function BrandShareCard({ publicId, slug, name, baseUrl }: BrandShareCardProps) {
   const [origin, setOrigin] = useState(baseUrl?.replace(/\/+$/, "") || "");
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
@@ -28,7 +29,7 @@ export function BrandShareCard({ publicId, name, baseUrl }: BrandShareCardProps)
   }, [baseUrl, origin]);
 
   const effectiveBase = origin || "http://localhost:3000";
-  const brandUrl = `${effectiveBase}/b/${publicId}`;
+  const brandUrl = `${effectiveBase}/b/${slug || publicId}`;
   const nfcUrl = `${effectiveBase}/r/${publicId}?s=nfc`;
   const qrUrl = `${effectiveBase}/r/${publicId}?s=qr`;
 

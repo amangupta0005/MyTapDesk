@@ -59,7 +59,7 @@ export async function PATCH(
 
     // Clear optional fields that were explicitly passed as empty strings.
     const unset: Record<string, 1> = {};
-    for (const key of ["logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
+    for (const key of ["slug", "logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
       if (key in (body ?? {}) && parsed.data[key as keyof typeof parsed.data] === undefined) {
         delete updateData[key];
         unset[key] = 1;
@@ -81,7 +81,17 @@ export async function PATCH(
     }
 
     return NextResponse.json({ brand: { ...updated, _id: String(updated._id) } });
-  } catch (err) {
+  } catch (err: unknown) {
+    const mongoErr = err as { code?: number; keyPattern?: Record<string, number> };
+    if (mongoErr?.code === 11000 && mongoErr.keyPattern?.slug) {
+      return NextResponse.json(
+        {
+          error: "This custom URL name is already taken by another brand.",
+          fieldErrors: { slug: ["This custom URL name is already in use."] },
+        },
+        { status: 409 }
+      );
+    }
     console.error("[PATCH /api/admin/brands/[publicId]] error:", err);
     return NextResponse.json({ error: "Failed to update brand" }, { status: 500 });
   }

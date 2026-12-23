@@ -7,6 +7,7 @@ import { BrandShareCard } from "./BrandShareCard";
 
 export interface BrandFormValues {
   publicId?: string;
+  slug?: string;
   name: string;
   phone: string;
   whatsapp: string;
@@ -29,6 +30,7 @@ interface BrandFormProps {
 
 export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [name, setName] = useState(initialValues?.name ?? "");
+  const [slug, setSlug] = useState(initialValues?.slug ?? "");
   const [phone, setPhone] = useState(initialValues?.phone ?? "");
   const [whatsapp, setWhatsapp] = useState(initialValues?.whatsapp ?? "");
   const [googleReviewUrl, setGoogleReviewUrl] = useState(initialValues?.googleReviewUrl ?? "");
@@ -51,9 +53,9 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [savedBrand, setSavedBrand] = useState<{ publicId: string; name: string } | null>(
+  const [savedBrand, setSavedBrand] = useState<{ publicId: string; slug?: string; name: string } | null>(
     mode === "edit" && initialValues?.publicId
-      ? { publicId: initialValues.publicId, name: initialValues.name }
+      ? { publicId: initialValues.publicId, slug: initialValues.slug, name: initialValues.name }
       : null
   );
   const [justSaved, setJustSaved] = useState(false);
@@ -106,6 +108,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
 
     const payload = {
       name,
+      slug,
       phone,
       whatsapp,
       googleReviewUrl,
@@ -141,7 +144,8 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
       }
 
       const brand = data.brand;
-      setSavedBrand({ publicId: brand.publicId, name: brand.name });
+      setSavedBrand({ publicId: brand.publicId, slug: brand.slug, name: brand.name });
+      setSlug(brand.slug ?? "");
       setPhone(brand.phone);
       setWhatsapp(brand.whatsapp);
       setJustSaved(true);
@@ -197,6 +201,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
       {savedBrand && (
         <BrandShareCard
           publicId={savedBrand.publicId}
+          slug={savedBrand.slug}
           name={savedBrand.name}
           baseUrl={baseUrl}
         />
@@ -230,6 +235,37 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
               />
               {renderFieldError("name")}
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-slate-700">
+                Custom Brand Page URL Name (optional)
+              </label>
+              <div className="flex items-center overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10">
+                <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 whitespace-nowrap">
+                  /b/
+                </span>
+                <input
+                  type="text"
+                  value={slug}
+                  onChange={(e) =>
+                    setSlug(
+                      e.target.value
+                        .toLowerCase()
+                        .replace(/[^a-z0-9-]+/g, "-")
+                        .replace(/-+/g, "-")
+                    )
+                  }
+                  placeholder="your-brand-name"
+                  className="w-full px-3 py-2 text-sm font-mono outline-none"
+                />
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                Only changes your shareable Brand Page link (e.g.{" "}
+                <code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>). NFC &amp; QR
+                stand links always keep the permanent Brand ID.
+              </p>
+              {renderFieldError("slug")}
             </div>
 
             <div>

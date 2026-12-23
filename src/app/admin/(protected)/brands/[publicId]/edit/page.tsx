@@ -25,6 +25,7 @@ export default async function EditBrandPage({
       baseUrl={getPublicBaseUrl()}
       initialValues={{
         publicId: brand.publicId,
+        slug: brand.slug,
         name: brand.name,
         phone: brand.phone,
         whatsapp: brand.whatsapp,

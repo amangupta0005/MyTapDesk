@@ -5,6 +5,7 @@ export type BrandStatus = "active" | "paused";
 
 export interface IBrand {
   publicId: string;
+  slug?: string;
   name: string;
   phone: string;
   whatsapp: string;
@@ -31,6 +32,13 @@ const BrandSchema = new Schema<IBrandDocument>(
       unique: true,
       immutable: true,
       index: true,
+    },
+    slug: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
     },
     name: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },

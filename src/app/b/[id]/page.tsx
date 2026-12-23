@@ -23,7 +23,9 @@ export default async function BrandProfilePage({
   let brand = null;
   try {
     await connectToDatabase();
-    brand = await Brand.findOne({ publicId }).lean();
+    brand = await Brand.findOne({
+      $or: [{ publicId }, { slug: publicId }],
+    }).lean();
   } catch (err) {
     console.error("[profile] DB lookup failed:", err);
   }

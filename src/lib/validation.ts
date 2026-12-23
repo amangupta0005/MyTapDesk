@@ -128,8 +128,49 @@ const optionalText = (max: number) =>
     .optional()
     .transform((v) => (v === "" ? undefined : v));
 
+const RESERVED_SLUGS = new Set([
+  "admin",
+  "api",
+  "login",
+  "logout",
+  "new",
+  "edit",
+  "unavailable",
+  "static",
+  "assets",
+]);
+
+export function normalizeSlug(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const optionalSlug = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => {
+    if (!v) return undefined;
+    const cleaned = normalizeSlug(v);
+    return cleaned === "" ? undefined : cleaned;
+  })
+  .refine(
+    (v) => v === undefined || (v.length >= 2 && v.length <= 60 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)),
+    {
+      message: "Custom URL name must be 2–60 characters (letters, numbers, and hyphens only)",
+    }
+  )
+  .refine((v) => v === undefined || !RESERVED_SLUGS.has(v), {
+    message: "This URL name is reserved. Please choose another one.",
+  });
+
 export const brandCreateSchema = z.object({
   name: z.string().trim().min(1, "Brand name is required").max(120),
+  slug: optionalSlug,
   phone: phoneSchema,
   whatsapp: phoneSchema,
   googleReviewUrl: googleReviewUrlSchema,

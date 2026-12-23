@@ -129,9 +129,20 @@ export async function POST(req: NextRequest) {
         });
         return NextResponse.json({ brand: created }, { status: 201 });
       } catch (err: unknown) {
-        const mongoErr = err as { code?: number };
-        if (mongoErr?.code === 11000 && attempt < 4) {
-          continue;
+        const mongoErr = err as { code?: number; keyPattern?: Record<string, number> };
+        if (mongoErr?.code === 11000) {
+          if (mongoErr.keyPattern?.slug) {
+            return NextResponse.json(
+              {
+                error: "This custom URL name is already taken by another brand.",
+                fieldErrors: { slug: ["This custom URL name is already in use."] },
+              },
+              { status: 409 }
+            );
+          }
+          if (attempt < 4) {
+            continue;
+          }
         }
         throw err;
       }

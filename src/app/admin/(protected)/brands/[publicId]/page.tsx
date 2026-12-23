@@ -180,6 +180,7 @@ export default async function BrandAnalyticsPage({
 
       <BrandShareCard
         publicId={brand.publicId}
+        slug={brand.slug}
         name={brand.name}
         baseUrl={getPublicBaseUrl()}
       />

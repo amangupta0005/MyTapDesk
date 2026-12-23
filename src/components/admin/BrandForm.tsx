@@ -31,6 +31,7 @@ interface BrandFormProps {
 export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [name, setName] = useState(initialValues?.name ?? "");
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
+  const [slugTouched, setSlugTouched] = useState(Boolean(initialValues?.slug));
   const [phone, setPhone] = useState(initialValues?.phone ?? "");
   const [whatsapp, setWhatsapp] = useState(initialValues?.whatsapp ?? "");
   const [googleReviewUrl, setGoogleReviewUrl] = useState(initialValues?.googleReviewUrl ?? "");
@@ -230,7 +231,19 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 type="text"
                 required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  const nextName = e.target.value;
+                  setName(nextName);
+                  if (mode === "create" && !slugTouched && !savedBrand?.slug) {
+                    setSlug(
+                      nextName
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-")
+                        .replace(/-+/g, "-")
+                        .replace(/^-+|-+$/g, "")
+                    );
+                  }
+                }}
                 placeholder="e.g. Chai & Co. Cafe"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
               />
@@ -255,14 +268,15 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                   type="text"
                   value={slug}
                   disabled={Boolean(savedBrand?.slug)}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setSlugTouched(true);
                     setSlug(
                       e.target.value
                         .toLowerCase()
                         .replace(/[^a-z0-9-]+/g, "-")
                         .replace(/-+/g, "-")
-                    )
-                  }
+                    );
+                  }}
                   placeholder="your-brand-name"
                   className="w-full px-3 py-2 text-sm font-mono outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
                 />

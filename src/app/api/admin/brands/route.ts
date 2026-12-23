@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { connectToDatabase } from "@/lib/mongodb";
 import { generatePublicId } from "@/lib/id";
-import { brandCreateSchema } from "@/lib/validation";
+import { brandCreateSchema, normalizeSlug } from "@/lib/validation";
 import { getISTDayStartUTC } from "@/lib/time";
 import { Brand } from "@/models/Brand";
 import { Event } from "@/models/Event";
@@ -119,12 +119,21 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
 
+    // If no slug was provided explicitly, auto-generate one from the brand name.
+    const autoSlugBase = !parsed.data.slug ? normalizeSlug(parsed.data.name) : undefined;
+    let resolvedSlug = parsed.data.slug;
+    if (!resolvedSlug && autoSlugBase && autoSlugBase.length >= 2) {
+      const taken = await Brand.exists({ slug: autoSlugBase });
+      resolvedSlug = taken ? `${autoSlugBase}-${generatePublicId().slice(0, 3)}` : autoSlugBase;
+    }
+
     // Retry publicId generation up to 5 times on unique index collision (code 11000).
     for (let attempt = 0; attempt < 5; attempt++) {
       const publicId = generatePublicId();
       try {
         const created = await Brand.create({
           ...parsed.data,
+          ...(resolvedSlug ? { slug: resolvedSlug } : {}),
           publicId,
         });
         return NextResponse.json({ brand: created }, { status: 201 });

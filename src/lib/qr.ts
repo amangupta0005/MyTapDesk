@@ -18,13 +18,6 @@ function hashVal(r: number, c: number): number {
   return ((n ^ (n >>> 16)) & 0xffff) / 65536;
 }
 
-function getModuleColor(r: number, c: number): string {
-  const h = hashVal(r, c);
-  if (h < 0.13) return "#0044ff";
-  if (h < 0.17) return "#001b6b";
-  return "#05070b";
-}
-
 /**
  * Draw a rectangle where only outer exposed corners are rounded.
  * Adjacent same-color cells meet cleanly on exact integer edges (zero overlap, zero gap).
@@ -303,7 +296,7 @@ export async function generateBrandedQrDataUrl(
     }
   }
 
-  const isCellWithColor = (r: number, c: number, color: string): boolean => {
+  const isModuleOn = (r: number, c: number): boolean => {
     if (r < 0 || r >= count || c < 0 || c >= count) return false;
     if (
       isInFinderPattern(r, c, count) ||
@@ -312,31 +305,31 @@ export async function generateBrandedQrDataUrl(
     ) {
       return false;
     }
-    if (!qr.modules.get(r, c)) return false;
-    return getModuleColor(r, c) === color;
+    return Boolean(qr.modules.get(r, c));
   };
 
-  // Snap grid edges to integer pixels so connected same-color cells fuse seamlessly
+  // Snap grid edges to integer pixels so connected black cells fuse seamlessly
   const xs = Array.from({ length: count + 1 }, (_, i) => Math.round(offset + i * moduleSize));
   const ys = Array.from({ length: count + 1 }, (_, i) => Math.round(offset + i * moduleSize));
   const rad = moduleSize * 0.34;
 
   for (let row = 0; row < count; row++) {
     for (let col = 0; col < count; col++) {
-      if (
-        isInFinderPattern(row, col, count) ||
-        isInAlignmentPattern(row, col, count) ||
-        cleared[row][col]
-      ) {
-        continue;
-      }
-      if (!qr.modules.get(row, col)) continue;
+      if (!isModuleOn(row, col)) continue;
 
-      const color = getModuleColor(row, col);
-      const up = isCellWithColor(row - 1, col, color);
-      const dn = isCellWithColor(row + 1, col, color);
-      const lf = isCellWithColor(row, col - 1, color);
-      const rt = isCellWithColor(row, col + 1, color);
+      const up = isModuleOn(row - 1, col);
+      const dn = isModuleOn(row + 1, col);
+      const lf = isModuleOn(row, col - 1);
+      const rt = isModuleOn(row, col + 1);
+      const isIsolated = !(up || dn || lf || rt);
+
+      // Apply blue/navy accents ONLY to isolated modules so no two colors kiss or pinch
+      let color = "#05070b";
+      if (isIsolated) {
+        const h = hashVal(row, col);
+        if (h < 0.45) color = "#0044ff";
+        else if (h < 0.6) color = "#001b6b";
+      }
 
       const tl = !(up || lf);
       const tr = !(up || rt);
@@ -350,7 +343,7 @@ export async function generateBrandedQrDataUrl(
         ys[row],
         xs[col + 1],
         ys[row + 1],
-        color === "#05070b" ? rad : rad * 0.9,
+        rad,
         tl,
         tr,
         br,

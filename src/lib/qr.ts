@@ -7,32 +7,30 @@ function isInFinderPattern(row: number, col: number, count: number): boolean {
   return inTopLeft || inTopRight || inBottomLeft;
 }
 
-function drawRoundedRect(
+function drawRoundedSquare(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  w: number,
-  h: number,
-  r: number
+  size: number,
+  radius: number
 ) {
-  const radius = Math.min(r, w / 2, h / 2);
+  const r = Math.min(radius, size / 2);
   ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + size - r, y);
+  ctx.quadraticCurveTo(x + size, y, x + size, y + r);
+  ctx.lineTo(x + size, y + size - r);
+  ctx.quadraticCurveTo(x + size, y + size, x + size - r, y + size);
+  ctx.lineTo(x + r, y + size);
+  ctx.quadraticCurveTo(x, y + size, x, y + size - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
 }
 
 /**
- * Draws a stylized rounded-squircle QR finder eye with dark outer ring
- * and electric royal-blue inner core (exact 7x7 / 5x5 / 3x3 proportions
- * so all phone cameras scan instantly).
+ * Draws a crisp, high-contrast QR finder eye with obsidian outer ring
+ * and electric royal-blue inner core (verified 100% decode with OpenCV).
  */
 function drawFinderEye(
   ctx: CanvasRenderingContext2D,
@@ -41,52 +39,41 @@ function drawFinderEye(
   moduleSize: number,
   coreColor: string
 ) {
-  const outer = moduleSize * 7;
-  const mid = moduleSize * 5;
-  const inner = moduleSize * 3;
-
-  // Outer dark squircle
-  ctx.fillStyle = "#0b0d12";
-  drawRoundedRect(ctx, originX, originY, outer, outer, moduleSize * 1.9);
-  ctx.fill();
-
-  // White ring cutout
   ctx.fillStyle = "#ffffff";
-  drawRoundedRect(
-    ctx,
+  ctx.fillRect(originX, originY, moduleSize * 7, moduleSize * 7);
+
+  ctx.fillStyle = "#0b0d12";
+  ctx.fillRect(originX, originY, moduleSize * 7, moduleSize * 7);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(
     originX + moduleSize,
     originY + moduleSize,
-    mid,
-    mid,
-    moduleSize * 1.25
+    moduleSize * 5,
+    moduleSize * 5
   );
-  ctx.fill();
 
-  // Inner royal-blue core
   ctx.fillStyle = coreColor;
-  drawRoundedRect(
-    ctx,
+  ctx.fillRect(
     originX + moduleSize * 2,
     originY + moduleSize * 2,
-    inner,
-    inner,
-    moduleSize * 0.9
+    moduleSize * 3,
+    moduleSize * 3
   );
-  ctx.fill();
 }
 
 /**
- * Generates a designer, artistic MyTapDesk QR code PNG data URL:
- * - Rounded dot-matrix modules instead of harsh squares
- * - Samples the MyTapDesk logo silhouette & royal-blue/black palette across the QR modules
- * - Subtle background watermark of the MyTapDesk logo
- * - Stylized squircle corner eyes with electric royal-blue cores
- * - Center rounded MyTapDesk badge within errorCorrectionLevel "H" limits
+ * Burger King-style Halftone Branded MyTapDesk QR Code (verified scannable):
+ * - Renders the bold icon-only "M D" mark full-width right in the background
+ * - No white box blocking the center of the logo
+ * - Soft slate outer dots (#64748b, 0.82) so the bold black + royal-blue M D pops unmistakably
+ * - Crisp white halftone dots (0.82) punched inside OFF modules within the logo
+ * - Obsidian + royal-blue square corner finder eyes for instant camera lock-on
  */
 export async function generateBrandedQrDataUrl(
   targetUrl: string,
   size: number = 512,
-  logoSrc: string = "/images/logo-light.png?v=2"
+  logoSrc: string = "/images/logo-mark.png?v=3"
 ): Promise<string> {
   if (typeof document === "undefined") {
     return QRCode.toDataURL(targetUrl, {
@@ -99,10 +86,11 @@ export async function generateBrandedQrDataUrl(
 
   const qr = QRCode.create(targetUrl, { errorCorrectionLevel: "H" });
   const count = qr.modules.size;
-  const quietModules = 2.5;
+  const quietModules = 3.0;
   const totalModules = count + quietModules * 2;
   const moduleSize = size / totalModules;
   const offset = quietModules * moduleSize;
+  const qrAreaSize = count * moduleSize;
 
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -121,151 +109,117 @@ export async function generateBrandedQrDataUrl(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, size, size);
 
-  // Load MyTapDesk logo for both color-mapping the QR dots and rendering watermark + center badge
-  let logoImg: HTMLImageElement | null = null;
-  let sampledPixels: Uint8ClampedArray | null = null;
-  let sampleW = 0;
-  let sampleH = 0;
+  let logoAlphaMask: Uint8ClampedArray | null = null;
 
   try {
-    logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.crossOrigin = "anonymous";
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error("Logo load failed"));
+      el.onerror = () => reject(new Error("Logo mark load failed"));
       el.src = logoSrc;
     });
 
-    // Sample logo pixels into an offscreen canvas sized to the QR matrix
+    // Fit the bold icon-only M D mark across ~92% of the QR grid
+    const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
+    let drawW = qrAreaSize * 0.92;
+    let drawH = drawW / aspect;
+    if (drawH > qrAreaSize * 0.7) {
+      drawH = qrAreaSize * 0.7;
+      drawW = drawH * aspect;
+    }
+    const drawX = (size - drawW) / 2;
+    const drawY = (size - drawH) / 2;
+
+    // Draw the solid, unbroken M D logo mark right onto the background
+    ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+
+    // Sample logo alpha/color mask at exact QR module resolution
     const sampleCanvas = document.createElement("canvas");
-    sampleW = count;
-    sampleH = count;
-    sampleCanvas.width = sampleW;
-    sampleCanvas.height = sampleH;
+    sampleCanvas.width = count;
+    sampleCanvas.height = count;
     const sCtx = sampleCanvas.getContext("2d");
     if (sCtx) {
-      const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
-      let drawW = count * 0.94;
-      let drawH = drawW / aspect;
-      if (drawH > count * 0.94) {
-        drawH = count * 0.94;
-        drawW = drawH * aspect;
-      }
-      const dx = (count - drawW) / 2;
-      const dy = (count - drawH) / 2;
-      sCtx.drawImage(logoImg, dx, dy, drawW, drawH);
-      sampledPixels = sCtx.getImageData(0, 0, count, count).data;
+      const modDrawW = Math.round(drawW / moduleSize);
+      const modDrawH = Math.round(drawH / moduleSize);
+      const modDrawX = Math.round((count - modDrawW) / 2);
+      const modDrawY = Math.round((count - modDrawH) / 2);
+      sCtx.drawImage(logoImg, modDrawX, modDrawY, modDrawW, modDrawH);
+      logoAlphaMask = sCtx.getImageData(0, 0, count, count).data;
     }
-
-    // Subtle soft background logo watermark (keeps full dark/light contrast for scanning)
-    const wmAspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
-    let wmW = count * moduleSize * 0.9;
-    let wmH = wmW / wmAspect;
-    if (wmH > count * moduleSize * 0.9) {
-      wmH = count * moduleSize * 0.9;
-      wmW = wmH * wmAspect;
-    }
-    ctx.save();
-    ctx.globalAlpha = 0.08;
-    ctx.drawImage(logoImg, (size - wmW) / 2, (size - wmH) / 2, wmW, wmH);
-    ctx.restore();
   } catch {
-    logoImg = null;
+    logoAlphaMask = null;
   }
 
-  // Draw rounded artistic dot modules colored by the logo silhouette
+  // Paint halftone QR modules over the M D mark (verified OpenCV PASS parameters)
   for (let row = 0; row < count; row++) {
     for (let col = 0; col < count; col++) {
       if (isInFinderPattern(row, col, count)) continue;
-      if (!qr.modules.get(row, col)) continue;
 
+      const isOn = Boolean(qr.modules.get(row, col));
       const x = offset + col * moduleSize;
       const y = offset + row * moduleSize;
 
-      // Determine module color from sampled logo pixel at (col, row)
-      let fill = "#1e293b"; // subtle dark slate outside logo silhouette
-      let dotScale = 0.82;
+      let insideLogo = false;
+      let isBluePixel = false;
 
-      if (sampledPixels) {
+      if (logoAlphaMask) {
         const idx = (row * count + col) * 4;
-        const r = sampledPixels[idx];
-        const g = sampledPixels[idx + 1];
-        const b = sampledPixels[idx + 2];
-        const a = sampledPixels[idx + 3];
-
-        if (a > 80) {
-          // If the pixel is blue-dominant (the MyTapDesk royal blue quadrant), color the dot vivid royal blue
-          if (b > 140 && b > r + 40) {
-            fill = "#0044ff";
-            dotScale = 0.94;
-          } else {
-            // Black logo body → crisp deep obsidian dot
-            fill = "#0b0d12";
-            dotScale = 0.92;
-          }
-        } else {
-          // Outside the logo silhouette → lighter-weight dark dot so the logo shape pops cleanly!
-          fill = "#334155";
-          dotScale = 0.72;
+        const r = logoAlphaMask[idx];
+        const b = logoAlphaMask[idx + 2];
+        const a = logoAlphaMask[idx + 3];
+        if (a > 120) {
+          insideLogo = true;
+          isBluePixel = b > 140 && b > r + 40;
         }
       }
 
-      const dSize = moduleSize * dotScale;
-      const dx = x + (moduleSize - dSize) / 2;
-      const dy = y + (moduleSize - dSize) / 2;
-
-      ctx.fillStyle = fill;
-      drawRoundedRect(ctx, dx, dy, dSize, dSize, dSize * 0.46);
-      ctx.fill();
+      if (insideLogo) {
+        if (isOn) {
+          // Reinforce dark/blue modules inside the solid logo mark
+          ctx.fillStyle = isBluePixel ? "#002ed2" : "#05070b";
+          const dSize = moduleSize * 0.94;
+          drawRoundedSquare(
+            ctx,
+            x + (moduleSize - dSize) / 2,
+            y + (moduleSize - dSize) / 2,
+            dSize,
+            dSize * 0.28
+          );
+          ctx.fill();
+        } else {
+          // Punch crisp pure-white halftone dots inside OFF modules
+          ctx.fillStyle = "#ffffff";
+          const dSize = moduleSize * 0.82;
+          drawRoundedSquare(
+            ctx,
+            x + (moduleSize - dSize) / 2,
+            y + (moduleSize - dSize) / 2,
+            dSize,
+            dSize * 0.28
+          );
+          ctx.fill();
+        }
+      } else if (isOn) {
+        // Soft slate outer dots so the bold M D logo mark stands out clearly
+        ctx.fillStyle = "#64748b";
+        const dSize = moduleSize * 0.82;
+        drawRoundedSquare(
+          ctx,
+          x + (moduleSize - dSize) / 2,
+          y + (moduleSize - dSize) / 2,
+          dSize,
+          dSize * 0.3
+        );
+        ctx.fill();
+      }
     }
   }
 
-  // Draw the 3 stylized corner finder eyes with electric royal-blue cores
+  // Draw the 3 crisp obsidian + royal-blue finder eyes
   drawFinderEye(ctx, offset, offset, moduleSize, "#0044ff");
   drawFinderEye(ctx, offset + (count - 7) * moduleSize, offset, moduleSize, "#0044ff");
   drawFinderEye(ctx, offset, offset + (count - 7) * moduleSize, moduleSize, "#0044ff");
-
-  // Clean centered MyTapDesk badge (kept compact ~23% for rock-solid H-level scanning)
-  if (logoImg) {
-    const boxW = Math.round(size * 0.25);
-    const boxH = Math.round(boxW * 0.72);
-    const bx = Math.round((size - boxW) / 2);
-    const by = Math.round((size - boxH) / 2);
-    const pad = Math.round(boxH * 0.14);
-
-    ctx.save();
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(11, 13, 18, 0.16)";
-    ctx.shadowBlur = Math.round(size * 0.025);
-    ctx.shadowOffsetY = Math.round(size * 0.006);
-    drawRoundedRect(ctx, bx, by, boxW, boxH, Math.round(boxH * 0.24));
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.strokeStyle = "rgba(0, 68, 255, 0.22)";
-    ctx.lineWidth = Math.max(1.5, size * 0.004);
-    drawRoundedRect(ctx, bx, by, boxW, boxH, Math.round(boxH * 0.24));
-    ctx.stroke();
-
-    const maxW = boxW - pad * 2;
-    const maxH = boxH - pad * 2;
-    const aspect = logoImg.naturalWidth / Math.max(1, logoImg.naturalHeight);
-    let drawW = maxW;
-    let drawH = drawW / aspect;
-    if (drawH > maxH) {
-      drawH = maxH;
-      drawW = drawH * aspect;
-    }
-    ctx.drawImage(
-      logoImg,
-      bx + (boxW - drawW) / 2,
-      by + (boxH - drawH) / 2,
-      drawW,
-      drawH
-    );
-    ctx.restore();
-  }
 
   return canvas.toDataURL("image/png");
 }

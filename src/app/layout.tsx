@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "MyTapDesk — NFC & QR Review Stands",
   description: "Manage NFC & QR Google review stands, brand profile pages, and tap analytics.",
   icons: {
-    icon: "/images/logo-light.png",
-    apple: "/images/logo-light.png",
+    icon: "/images/logo-dark.png?v=2",
+    apple: "/images/logo-dark.png?v=2",
   },
 };
 

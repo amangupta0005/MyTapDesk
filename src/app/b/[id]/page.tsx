@@ -25,8 +25,8 @@ export async function generateMetadata({
       return {
         title: `${brand.name} — MyTapDesk`,
         icons: {
-          icon: "/images/logo-light.png",
-          apple: "/images/logo-light.png",
+          icon: "/images/logo-dark.png?v=2",
+          apple: "/images/logo-dark.png?v=2",
         },
       };
     }
@@ -36,8 +36,8 @@ export async function generateMetadata({
   return {
     title: "MyTapDesk",
     icons: {
-      icon: "/images/logo-light.png",
-      apple: "/images/logo-light.png",
+      icon: "/images/logo-dark.png?v=2",
+      apple: "/images/logo-dark.png?v=2",
     },
   };
 }

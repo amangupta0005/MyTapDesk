@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Star, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 
 type ClientTrackEvent =
   | "page_view"
@@ -150,30 +150,24 @@ export function BrandProfileActions({
 
   return (
     <div className="space-y-3">
-      {/* Primary CTA: Always visible to everyone (no review gating) */}
+      {/* Primary CTA: Always visible to everyone (no review gating) — text: Rate us on Google + Google G logo only */}
       <a
         href={googleReviewUrl}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => sendTrackEvent(publicId, "review_click", source)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-900 shadow-xs transition active:scale-[0.98] hover:border-slate-300 hover:bg-slate-50"
+        style={{ animationDelay: "180ms" }}
+        className="mtd-fade-up mtd-shimmer-wrap flex w-full items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97]"
       >
-        <span className="flex items-center gap-2.5">
-          <GoogleGIcon />
-          <span>Review on Google</span>
-        </span>
-        <span className="flex items-center gap-0.5" style={{ color: "#FBBC05" }} aria-label="5 stars">
-          {[...Array(5)].map((_, idx) => (
-            <Star key={idx} className="h-3.5 w-3.5 fill-current" />
-          ))}
-        </span>
+        <GoogleGIcon />
+        <span>Rate us on Google</span>
       </a>
 
       {/* Solid Accent CTA: Save Contact (uses brand theme colour with guaranteed white text) */}
       <a
         href={vcardHref}
-        style={{ backgroundColor: themeColor }}
-        className="keep-white flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] hover:opacity-95"
+        style={{ backgroundColor: themeColor, animationDelay: "240ms" }}
+        className="mtd-fade-up keep-white flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:opacity-95 hover:shadow-md active:scale-[0.97]"
       >
         <UserPlus className="h-4 w-4" />
         <span>Save Contact</span>
@@ -183,7 +177,8 @@ export function BrandProfileActions({
         <a
           href={`tel:${phone}`}
           onClick={() => sendTrackEvent(publicId, "call_click", source)}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#2a3242] bg-[#181d28] px-5 py-3 text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#1f2635]"
+          style={{ animationDelay: "300ms" }}
+          className="mtd-fade-up flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#2a3242] bg-[#181d28]/90 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1f2635] hover:shadow-sm active:scale-[0.97]"
         >
           <CallSignalIcon />
           <span>Call</span>
@@ -194,7 +189,8 @@ export function BrandProfileActions({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => sendTrackEvent(publicId, "whatsapp_click", source)}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-400 transition active:scale-[0.98] hover:bg-emerald-500/20"
+          style={{ animationDelay: "360ms" }}
+          className="mtd-fade-up flex w-full items-center justify-center gap-2.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/12 px-5 py-3 text-sm font-semibold text-emerald-400 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-500/20 hover:shadow-sm active:scale-[0.97]"
         >
           <WhatsAppIcon />
           <span>WhatsApp</span>
@@ -206,7 +202,8 @@ export function BrandProfileActions({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => sendTrackEvent(publicId, "instagram_click", source)}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-pink-500/30 bg-pink-500/10 px-5 py-3 text-sm font-semibold text-pink-400 transition active:scale-[0.98] hover:bg-pink-500/20"
+            style={{ animationDelay: "420ms" }}
+            className="mtd-fade-up flex w-full items-center justify-center gap-2.5 rounded-2xl border border-pink-500/35 bg-pink-500/12 px-5 py-3 text-sm font-semibold text-pink-400 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-500/20 hover:shadow-sm active:scale-[0.97]"
           >
             <InstagramIcon />
             <span>Instagram</span>

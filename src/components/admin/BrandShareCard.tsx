@@ -119,7 +119,7 @@ export function BrandShareCard({ publicId, slug, name, baseUrl }: BrandShareCard
               <img
                 src={qrDataUrl}
                 alt={`QR code for ${name}`}
-                className="h-36 w-36 rounded-xl bg-white p-1.5 shadow-md"
+                className="h-36 w-36 rounded-xl bg-white p-0.5 shadow-md"
               />
               <a
                 href={qrDataUrl}

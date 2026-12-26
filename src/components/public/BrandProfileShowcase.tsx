@@ -254,7 +254,7 @@ export function BrandProfileShowcase({
           <span>Tap &amp; Connect</span>
           <Wifi className="h-3.5 w-3.5 rotate-90 text-[#60a5fa]" />
         </div>
-        <div className="flex h-36 items-center justify-center rounded-xl border border-[#2a3242] bg-white p-2">
+        <div className="flex h-36 items-center justify-center rounded-xl border border-[#2a3242] bg-white p-1">
           {qrDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -441,7 +441,7 @@ export function BrandProfileShowcase({
 
                 {/* Scannable QR Card */}
                 <div className="flex flex-col items-center rounded-2xl border border-[#2a3242] bg-[#181d28]/50 p-3.5">
-                  <div className="h-32 w-32 overflow-hidden rounded-xl bg-white p-1.5 shadow-md">
+                  <div className="h-32 w-32 overflow-hidden rounded-xl bg-white p-0.5 shadow-md">
                     {qrDataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 import {
   ArrowLeft,
   Check,
@@ -16,6 +15,7 @@ import {
   UserPlus,
   Wifi,
 } from "lucide-react";
+import { generateBrandedQrDataUrl } from "@/lib/qr";
 import { BrandProfileActions } from "./BrandProfileActions";
 
 interface BrandProfileShowcaseProps {
@@ -77,11 +77,7 @@ export function BrandProfileShowcase({
     setShareUrl(profileUrl);
 
     let active = true;
-    QRCode.toDataURL(qrTarget, {
-      width: 320,
-      margin: 2,
-      color: { dark: "#0b0d12", light: "#ffffff" },
-    })
+    generateBrandedQrDataUrl(qrTarget, 384)
       .then((url) => {
         if (active) setQrDataUrl(url);
       })

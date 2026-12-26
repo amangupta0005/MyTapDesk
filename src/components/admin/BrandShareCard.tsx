@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 import { Download, ExternalLink } from "lucide-react";
+import { generateBrandedQrDataUrl } from "@/lib/qr";
 import { CopyButton } from "./CopyButton";
 
 interface BrandShareCardProps {
@@ -36,11 +36,7 @@ export function BrandShareCard({ publicId, slug, name, baseUrl }: BrandShareCard
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(qrUrl, {
-      width: 512,
-      margin: 2,
-      color: { dark: "#0b0d12", light: "#ffffff" },
-    })
+    generateBrandedQrDataUrl(qrUrl, 512)
       .then((url) => {
         if (active) setQrDataUrl(url);
       })

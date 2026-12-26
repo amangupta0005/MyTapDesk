@@ -238,17 +238,16 @@ export function BrandProfileShowcase({
               aria-hidden="true"
             />
 
-            {/* Flip trigger button (especially handy on mobile) */}
+            {/* Flip trigger button */}
             <button
               type="button"
               onClick={() => setFlipped(true)}
-              aria-label="Show QR code and quick share options"
-              title="QR & Share"
-              className="absolute right-4 top-4 z-10 inline-flex items-center gap-1 rounded-full border border-[#2a3242] bg-[#181d28]/85 px-2.5 py-1 text-[11px] font-medium text-slate-300 backdrop-blur transition hover:border-[#0044ff]/60 hover:text-white active:scale-[0.95]"
+              aria-label="Tap to flip card"
+              title="Tap to flip"
+              className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#2a3242] bg-[#181d28]/85 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur transition hover:border-[#0044ff]/60 hover:text-white active:scale-[0.95]"
             >
-              <QrCode className="h-3.5 w-3.5 text-[#60a5fa]" />
-              <span className="lg:hidden">QR</span>
-              <RotateCw className="h-3 w-3 opacity-75" />
+              <span>Tap to flip</span>
+              <RotateCw className="h-3 w-3 text-[#60a5fa]" />
             </button>
 
             <div className="p-7">

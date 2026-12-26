@@ -17,6 +17,7 @@ export interface BrandFormValues {
   instagramUrl?: string;
   email?: string;
   address?: string;
+  locationUrl?: string;
   themeColor?: string;
   standPlacement?: string;
   mode: "direct" | "profile";
@@ -56,6 +57,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [instagramUrl, setInstagramUrl] = useState(initialValues?.instagramUrl ?? "");
   const [email, setEmail] = useState(initialValues?.email ?? "");
   const [address, setAddress] = useState(initialValues?.address ?? "");
+  const [locationUrl, setLocationUrl] = useState(initialValues?.locationUrl ?? "");
   const [themeColor, setThemeColor] = useState(initialValues?.themeColor ?? "#0044ff");
   const [standPlacement, setStandPlacement] = useState(initialValues?.standPlacement ?? "");
   const [redirectMode, setRedirectMode] = useState<"direct" | "profile">(
@@ -135,6 +137,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
       instagramUrl,
       email,
       address,
+      locationUrl,
       themeColor,
       standPlacement,
       mode: redirectMode,
@@ -624,6 +627,23 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 className={inputCls}
               />
               {renderFieldError("address")}
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
+                Location URL / Google Maps Link (https://)
+              </label>
+              <input
+                type="url"
+                value={locationUrl}
+                onChange={(e) => setLocationUrl(e.target.value)}
+                placeholder="https://maps.app.goo.gl/..."
+                className={inputCls}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Shown on the back of the profile card with a &ldquo;Get Directions&rdquo; button.
+              </p>
+              {renderFieldError("locationUrl")}
             </div>
           </div>
         </section>

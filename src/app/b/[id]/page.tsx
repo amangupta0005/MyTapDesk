@@ -115,6 +115,7 @@ export default async function BrandProfilePage({
         name={brand.name}
         logoUrl={brand.logoUrl}
         address={brand.address}
+        locationUrl={brand.locationUrl}
         source={source}
         themeColor={themeColor}
         googleReviewUrl={brand.googleReviewUrl}

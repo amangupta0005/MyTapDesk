@@ -179,6 +179,7 @@ export const brandCreateSchema = z.object({
   instagramUrl: optionalHttpsUrl,
   email: optionalEmail,
   address: optionalText(300),
+  locationUrl: optionalHttpsUrl,
   themeColor: optionalHexColor,
   standPlacement: optionalText(120),
   mode: z.enum(["direct", "profile"]).default("profile"),

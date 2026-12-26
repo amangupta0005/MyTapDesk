@@ -35,6 +35,7 @@ export default async function EditBrandPage({
         instagramUrl: brand.instagramUrl,
         email: brand.email,
         address: brand.address,
+        locationUrl: brand.locationUrl,
         themeColor: brand.themeColor,
         standPlacement: brand.standPlacement,
         mode: brand.mode,

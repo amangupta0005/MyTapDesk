@@ -24,6 +24,7 @@ interface BrandProfileShowcaseProps {
   name: string;
   logoUrl?: string;
   address?: string;
+  locationUrl?: string;
   source: string;
   themeColor: string;
   googleReviewUrl: string;
@@ -56,6 +57,7 @@ export function BrandProfileShowcase({
   name,
   logoUrl,
   address,
+  locationUrl,
   source,
   themeColor,
   googleReviewUrl,
@@ -275,16 +277,6 @@ export function BrandProfileShowcase({
                   {name}
                 </h1>
 
-                {address && (
-                  <p
-                    style={{ animationDelay: "130ms" }}
-                    className="mtd-fade-up mt-1.5 max-w-[290px] text-center text-xs leading-relaxed text-slate-400"
-                  >
-                    <MapPin className="mr-1 -mt-0.5 inline h-3.5 w-3.5 text-slate-400" />
-                    <span>{address}</span>
-                  </p>
-                )}
-
                 <p
                   style={{ animationDelay: "155ms" }}
                   className="mtd-fade-up mt-2.5 text-sm text-slate-400"
@@ -329,7 +321,7 @@ export function BrandProfileShowcase({
               aria-hidden="true"
             />
 
-            <div className="flex flex-1 flex-col justify-between p-6">
+            <div className="flex flex-1 flex-col justify-between overflow-y-auto p-5">
               <div>
                 <div className="mb-4 flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
@@ -345,9 +337,44 @@ export function BrandProfileShowcase({
                   </button>
                 </div>
 
+                {/* Location Card + Get Directions (shown when address or locationUrl is provided) */}
+                {(address || locationUrl) && (
+                  <div className="mb-3 rounded-2xl border border-[#2a3242] bg-[#181d28]/60 p-3.5">
+                    <div className="flex items-start gap-3">
+                      <div
+                        className="keep-white flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                        style={{ backgroundColor: themeColor }}
+                      >
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-semibold text-white">Location</div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                          {address || "Open location in Google Maps"}
+                        </p>
+                      </div>
+                    </div>
+                    <a
+                      href={
+                        locationUrl ||
+                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                          address || name
+                        )}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="keep-white mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.97]"
+                      style={{ backgroundColor: themeColor }}
+                    >
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>Get Directions</span>
+                    </a>
+                  </div>
+                )}
+
                 {/* Scannable QR Card */}
-                <div className="flex flex-col items-center rounded-2xl border border-[#2a3242] bg-[#181d28]/50 p-4">
-                  <div className="h-40 w-40 overflow-hidden rounded-xl bg-white p-2 shadow-md">
+                <div className="flex flex-col items-center rounded-2xl border border-[#2a3242] bg-[#181d28]/50 p-3.5">
+                  <div className="h-32 w-32 overflow-hidden rounded-xl bg-white p-1.5 shadow-md">
                     {qrDataUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

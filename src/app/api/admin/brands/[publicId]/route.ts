@@ -81,7 +81,7 @@ export async function PATCH(
 
     // Clear optional fields that were explicitly passed as empty strings (only when slug isn't locked).
     const unset: Record<string, 1> = {};
-    for (const key of ["slug", "logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
+    for (const key of ["slug", "logoUrl", "instagramUrl", "email", "address", "locationUrl", "themeColor", "standPlacement"]) {
       if (key === "slug" && existing.slugLocked && !isUnlocking) continue;
       if (key in (body ?? {}) && parsed.data[key as keyof typeof parsed.data] === undefined) {
         delete updateData[key];

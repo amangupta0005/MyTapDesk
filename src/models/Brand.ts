@@ -15,6 +15,7 @@ export interface IBrand {
   instagramUrl?: string;
   email?: string;
   address?: string;
+  locationUrl?: string;
   themeColor?: string;
   standPlacement?: string;
   mode: BrandMode;
@@ -53,6 +54,7 @@ const BrandSchema = new Schema<IBrandDocument>(
     instagramUrl: { type: String, trim: true },
     email: { type: String, trim: true },
     address: { type: String, trim: true },
+    locationUrl: { type: String, trim: true },
     themeColor: { type: String, trim: true },
     standPlacement: { type: String, trim: true },
     mode: {

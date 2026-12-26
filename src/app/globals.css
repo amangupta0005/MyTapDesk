@@ -61,6 +61,8 @@ html.light .text-white {
 }
 
 /* Keep white text on solid accent/primary buttons and badges */
+html.light .keep-white,
+html.light .keep-white *,
 html.light .bg-\[\#0044ff\],
 html.light .bg-\[\#0044ff\] *,
 html.light button.bg-\[\#0044ff\],

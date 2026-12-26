@@ -162,18 +162,17 @@ export function BrandProfileActions({
           <GoogleGIcon />
           <span>Review on Google</span>
         </span>
-        <span className="flex items-center gap-0.5 text-amber-400" aria-label="5 stars">
+        <span className="flex items-center gap-0.5" style={{ color: "#FBBC05" }} aria-label="5 stars">
           {[...Array(5)].map((_, idx) => (
             <Star key={idx} className="h-3.5 w-3.5 fill-current" />
           ))}
         </span>
       </a>
 
-      {/* Solid Accent CTA: Save Contact */}
+      {/* Solid Accent CTA: Save Contact (always crisp electric blue + pure white text) */}
       <a
         href={vcardHref}
-        style={{ backgroundColor: themeColor }}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] hover:opacity-95"
+        className="keep-white flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0044ff] px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-[#0044ff]/25 transition active:scale-[0.98] hover:bg-[#1a56ff]"
       >
         <UserPlus className="h-4 w-4" />
         <span>Save Contact</span>

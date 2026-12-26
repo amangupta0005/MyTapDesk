@@ -64,23 +64,9 @@ export async function PATCH(
     delete updateData.publicId;
     delete updateData._id;
 
-    // Slug is write-once: once set, it can never be changed or cleared so printed NFC/QR stands never break.
-    if (existing.slug) {
-      if ("slug" in (body ?? {}) && parsed.data.slug !== existing.slug) {
-        return NextResponse.json(
-          {
-            error: "Custom URL slug is permanent and cannot be changed once set.",
-            fieldErrors: { slug: ["URL slug is locked permanently and cannot be changed."] },
-          },
-          { status: 400 }
-        );
-      }
-      delete updateData.slug;
-    }
-
-    // Clear optional fields that were explicitly passed as empty strings (never slug).
+    // Clear optional fields that were explicitly passed as empty strings (including slug).
     const unset: Record<string, 1> = {};
-    for (const key of ["logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
+    for (const key of ["slug", "logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
       if (key in (body ?? {}) && parsed.data[key as keyof typeof parsed.data] === undefined) {
         delete updateData[key];
         unset[key] = 1;

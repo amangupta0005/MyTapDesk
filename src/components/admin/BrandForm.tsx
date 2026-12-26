@@ -2,7 +2,7 @@
 
 import { useState, useRef, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, BarChart3, CheckCircle2, Lock, Upload, X } from "lucide-react";
+import { ArrowLeft, BarChart3, CheckCircle2, Upload, X } from "lucide-react";
 import { BrandShareCard } from "./BrandShareCard";
 
 export interface BrandFormValues {
@@ -267,29 +267,17 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-300">
-                <span>
-                  Custom URL Name / Slug{" "}
-                  <span className="text-xs font-normal text-slate-500">
-                    {savedBrand?.slug ? "(locked permanently)" : "(optional, set once)"}
-                  </span>
-                </span>
-                {savedBrand?.slug && <Lock className="h-3.5 w-3.5 text-slate-500" />}
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
+                Custom URL Name / Slug{" "}
+                <span className="text-xs font-normal text-slate-500">(optional, editable anytime)</span>
               </label>
-              <div
-                className={`flex items-center overflow-hidden rounded-xl border border-[#2a3242] ${
-                  savedBrand?.slug
-                    ? "bg-[#0f131b] text-slate-500"
-                    : "bg-[#0b0d12] focus-within:border-[#0044ff] focus-within:ring-2 focus-within:ring-[#0044ff]/25"
-                }`}
-              >
+              <div className="flex items-center overflow-hidden rounded-xl border border-[#2a3242] bg-[#0b0d12] focus-within:border-[#0044ff] focus-within:ring-2 focus-within:ring-[#0044ff]/25">
                 <span className="border-r border-[#232a38] bg-[#181d28] px-3 py-2.5 text-xs font-mono text-slate-400 whitespace-nowrap">
                   /b/ &amp; /r/
                 </span>
                 <input
                   type="text"
                   value={slug}
-                  disabled={Boolean(savedBrand?.slug)}
                   onChange={(e) => {
                     setSlugTouched(true);
                     setSlug(
@@ -300,23 +288,15 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                     );
                   }}
                   placeholder="your-brand-name"
-                  className="w-full bg-transparent px-3 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none disabled:cursor-not-allowed disabled:text-slate-500"
+                  className="w-full bg-transparent px-3 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none"
                 />
               </div>
               <p className="mt-1.5 text-xs text-slate-500">
-                {savedBrand?.slug ? (
-                  <>
-                    Locked permanently to <code className="text-slate-300">{savedBrand.slug}</code> so
-                    your Brand Page, NFC tags, and printed QR codes never break.
-                  </>
-                ) : (
-                  <>
-                    Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
-                    NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
-                    and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).{" "}
-                    <strong className="text-slate-300">Once saved, it cannot be changed.</strong>
-                  </>
-                )}
+                Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
+                NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
+                and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).{" "}
+                If you change a slug that is already printed on a QR or written to an NFC stand,
+                remember to update that stand (or use the permanent ID <code>{savedBrand?.publicId || "publicId"}</code> on physical stands).
               </p>
               {renderFieldError("slug")}
             </div>

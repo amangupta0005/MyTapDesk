@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { isAuthenticatedServer } from "@/lib/auth";
 import { LogoutButton } from "@/components/admin/LogoutButton";
+import { ThemeToggle } from "@/components/admin/ThemeToggle";
 
 export default async function ProtectedAdminLayout({
   children,
@@ -27,7 +28,13 @@ export default async function ProtectedAdminLayout({
               <img
                 src="/images/logo-dark.png"
                 alt="MyTapDesk"
-                className="h-9 w-auto object-contain"
+                className="logo-for-dark h-9 w-auto object-contain"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo-light.png"
+                alt="MyTapDesk"
+                className="logo-for-light h-9 w-auto object-contain"
               />
             </Link>
 
@@ -42,6 +49,7 @@ export default async function ProtectedAdminLayout({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Link
               href="/admin/brands/new"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0044ff] px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-[#0044ff]/25 transition hover:bg-[#1a56ff]"

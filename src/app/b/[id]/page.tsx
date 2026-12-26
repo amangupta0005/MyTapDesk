@@ -6,6 +6,7 @@ import { Brand } from "@/models/Brand";
 import { normalizeSource } from "@/lib/tracking";
 import { UnavailableCard } from "@/components/public/UnavailableCard";
 import { BrandProfileActions } from "@/components/public/BrandProfileActions";
+import { ThemeToggle } from "@/components/admin/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -19,15 +20,14 @@ export async function generateMetadata({
   try {
     await connectToDatabase();
     const brand = await Brand.findOne({ $or: [{ publicId: key }, { slug: key }] })
-      .select("name logoUrl status")
+      .select("name status")
       .lean();
     if (brand && brand.status === "active") {
-      const iconUrl = brand.logoUrl || "/images/logo-light.png";
       return {
         title: `${brand.name} — MyTapDesk`,
         icons: {
-          icon: iconUrl,
-          apple: iconUrl,
+          icon: "/images/logo-light.png",
+          apple: "/images/logo-light.png",
         },
       };
     }
@@ -83,8 +83,12 @@ export default async function BrandProfilePage({
     .join("");
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f1f5f9] px-4 py-8 text-slate-900">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#0b0d12] px-4 py-8 text-slate-100">
+      <div className="fixed right-4 top-4 z-10">
+        <ThemeToggle />
+      </div>
+
+      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#232a38] bg-[#131720] shadow-2xl">
         {/* Signature brand color accent bar */}
         <div
           className="h-1.5 w-full"
@@ -95,7 +99,7 @@ export default async function BrandProfilePage({
         <div className="p-7">
           <div className="mb-6 flex flex-col items-center text-center">
             {brand.logoUrl ? (
-              <div className="mb-4 h-20 w-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <div className="mb-4 h-20 w-20 overflow-hidden rounded-2xl border border-[#2a3242] bg-[#0b0d12] shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={brand.logoUrl}
@@ -104,25 +108,23 @@ export default async function BrandProfilePage({
                 />
               </div>
             ) : (
-              <div
-                className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-2xl font-bold text-slate-900 shadow-xs"
-              >
+              <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#2a3242] bg-[#181d28] text-2xl font-bold text-white shadow-xs">
                 {initials || "B"}
               </div>
             )}
 
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
               {brand.name}
             </h1>
 
             {brand.address && (
-              <p className="mt-1.5 max-w-[290px] text-center text-xs leading-relaxed text-slate-500">
+              <p className="mt-1.5 max-w-[290px] text-center text-xs leading-relaxed text-slate-400">
                 <MapPin className="mr-1 -mt-0.5 inline h-3.5 w-3.5 text-slate-400" />
                 <span>{brand.address}</span>
               </p>
             )}
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-slate-400">
               Tap below to leave us a review or connect with us.
             </p>
           </div>
@@ -139,13 +141,19 @@ export default async function BrandProfilePage({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50/80 px-4 py-3">
+        <div className="flex items-center justify-center gap-1.5 border-t border-[#232a38] bg-[#0f131b] px-4 py-3">
           <span className="text-[11px] font-medium text-slate-400">Powered by</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-dark.png"
+            alt="MyTapDesk"
+            className="logo-for-dark h-5 w-auto object-contain opacity-90"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo-light.png"
             alt="MyTapDesk"
-            className="h-5 w-auto object-contain opacity-90"
+            className="logo-for-light h-5 w-auto object-contain opacity-90"
           />
         </div>
       </div>

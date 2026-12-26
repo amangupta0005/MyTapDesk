@@ -112,7 +112,7 @@ function InstagramIcon() {
 
 function CallSignalIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-slate-900" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
       <path
         fill="currentColor"
         d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"
@@ -183,7 +183,7 @@ export function BrandProfileActions({
         <a
           href={`tel:${phone}`}
           onClick={() => sendTrackEvent(publicId, "call_click", source)}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-800 transition active:scale-[0.98] hover:bg-slate-100"
+          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[#2a3242] bg-[#181d28] px-5 py-3 text-sm font-semibold text-white transition active:scale-[0.98] hover:bg-[#1f2635]"
         >
           <CallSignalIcon />
           <span>Call</span>
@@ -194,7 +194,7 @@ export function BrandProfileActions({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => sendTrackEvent(publicId, "whatsapp_click", source)}
-          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition active:scale-[0.98] hover:bg-emerald-100"
+          className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-sm font-semibold text-emerald-400 transition active:scale-[0.98] hover:bg-emerald-500/20"
         >
           <WhatsAppIcon />
           <span>WhatsApp</span>
@@ -206,7 +206,7 @@ export function BrandProfileActions({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => sendTrackEvent(publicId, "instagram_click", source)}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-pink-200 bg-pink-50 px-5 py-3 text-sm font-semibold text-pink-700 transition active:scale-[0.98] hover:bg-pink-100"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-pink-500/30 bg-pink-500/10 px-5 py-3 text-sm font-semibold text-pink-400 transition active:scale-[0.98] hover:bg-pink-500/20"
           >
             <InstagramIcon />
             <span>Instagram</span>

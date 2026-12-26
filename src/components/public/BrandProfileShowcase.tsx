@@ -354,21 +354,18 @@ export function BrandProfileShowcase({
                         </p>
                       </div>
                     </div>
-                    <a
-                      href={
-                        locationUrl ||
-                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          address || name
-                        )}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="keep-white mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.97]"
-                      style={{ backgroundColor: themeColor }}
-                    >
-                      <MapPin className="h-3.5 w-3.5" />
-                      <span>Get Directions</span>
-                    </a>
+                    {locationUrl && (
+                      <a
+                        href={locationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="keep-white mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition hover:opacity-95 active:scale-[0.97]"
+                        style={{ backgroundColor: themeColor }}
+                      >
+                        <MapPin className="h-3.5 w-3.5" />
+                        <span>Get Directions</span>
+                      </a>
+                    )}
                   </div>
                 )}
 

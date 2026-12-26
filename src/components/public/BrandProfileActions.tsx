@@ -169,10 +169,11 @@ export function BrandProfileActions({
         </span>
       </a>
 
-      {/* Solid Accent CTA: Save Contact (always crisp electric blue + pure white text) */}
+      {/* Solid Accent CTA: Save Contact (uses brand theme colour with guaranteed white text) */}
       <a
         href={vcardHref}
-        className="keep-white flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0044ff] px-5 py-3.5 text-sm font-semibold text-white shadow-sm shadow-[#0044ff]/25 transition active:scale-[0.98] hover:bg-[#1a56ff]"
+        style={{ backgroundColor: themeColor }}
+        className="keep-white flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98] hover:opacity-95"
       >
         <UserPlus className="h-4 w-4" />
         <span>Save Contact</span>

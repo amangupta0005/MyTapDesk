@@ -32,6 +32,17 @@ interface BrandFormProps {
 const inputCls =
   "w-full rounded-xl border border-[#2a3242] bg-[#0b0d12] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#0044ff] focus:ring-2 focus:ring-[#0044ff]/25";
 
+const THEME_SWATCHES = [
+  { hex: "#0044ff", label: "Royal Blue (Default)" },
+  { hex: "#0f172a", label: "Midnight" },
+  { hex: "#16a34a", label: "Emerald" },
+  { hex: "#0891b2", label: "Teal" },
+  { hex: "#7c3aed", label: "Violet" },
+  { hex: "#db2777", label: "Rose" },
+  { hex: "#dc2626", label: "Crimson" },
+  { hex: "#ea580c", label: "Orange" },
+] as const;
+
 export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [name, setName] = useState(initialValues?.name ?? "");
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
@@ -565,6 +576,24 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
               <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Theme Colour
               </label>
+              <div className="mb-2.5 flex flex-wrap items-center gap-2">
+                {THEME_SWATCHES.map((swatch) => {
+                  const selected = themeColor.toLowerCase() === swatch.hex.toLowerCase();
+                  return (
+                    <button
+                      key={swatch.hex}
+                      type="button"
+                      onClick={() => setThemeColor(swatch.hex)}
+                      title={swatch.label}
+                      aria-label={swatch.label}
+                      className={`h-7 w-7 rounded-full border border-white/20 transition hover:scale-110 ${
+                        selected ? "ring-2 ring-white ring-offset-2 ring-offset-[#131720]" : ""
+                      }`}
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  );
+                })}
+              </div>
               <div className="flex items-center gap-2">
                 <input
                   type="color"

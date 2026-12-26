@@ -39,9 +39,9 @@ export async function generateBrandedQrDataUrl(
       el.src = logoSrc;
     });
 
-    // Draw crisp white rounded pill behind the logo (~26% of QR size so it stays well within H error correction)
-    const boxSize = Math.round(size * 0.26);
-    const pad = Math.round(boxSize * 0.12);
+    // Draw crisp white rounded pill behind the logo (~31% of QR size with tight padding)
+    const boxSize = Math.round(size * 0.31);
+    const pad = Math.round(boxSize * 0.09);
     const x = Math.round((size - boxSize) / 2);
     const y = Math.round((size - boxSize) / 2);
     const radius = Math.round(boxSize * 0.22);

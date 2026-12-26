@@ -98,34 +98,22 @@ export function BrandAnalyticsCharts({
                 }}
                 labelStyle={{ color: "#94a3b8", marginBottom: 4 }}
               />
-              {hasStackedData ? (
-                <>
-                  <Bar
-                    dataKey="nfc"
-                    name="NFC Taps"
-                    stackId="a"
-                    fill="#0044ff"
-                    radius={[0, 0, 4, 4]}
-                    maxBarSize={28}
-                  />
-                  <Bar
-                    dataKey="qr"
-                    name="QR Taps"
-                    stackId="a"
-                    fill="#22c55e"
-                    radius={[6, 6, 0, 0]}
-                    maxBarSize={28}
-                  />
-                </>
-              ) : (
-                <Bar
-                  dataKey="taps"
-                  name="Taps"
-                  fill="#0044ff"
-                  radius={[6, 6, 0, 0]}
-                  maxBarSize={28}
-                />
-              )}
+              <Bar
+                dataKey="nfc"
+                name="NFC Taps"
+                stackId="a"
+                fill="#0044ff"
+                radius={[0, 0, 4, 4]}
+                maxBarSize={28}
+              />
+              <Bar
+                dataKey="qr"
+                name="QR Taps"
+                stackId="a"
+                fill="#22c55e"
+                radius={[6, 6, 0, 0]}
+                maxBarSize={28}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>

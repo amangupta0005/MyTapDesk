@@ -76,5 +76,13 @@ const BrandSchema = new Schema<IBrandDocument>(
   }
 );
 
+if (
+  mongoose.models.Brand &&
+  (!mongoose.models.Brand.schema.path("locationUrl") ||
+    !mongoose.models.Brand.schema.path("slugLocked"))
+) {
+  delete mongoose.models.Brand;
+}
+
 export const Brand: Model<IBrandDocument> =
   mongoose.models.Brand || mongoose.model<IBrandDocument>("Brand", BrandSchema);

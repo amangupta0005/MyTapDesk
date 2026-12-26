@@ -39,7 +39,7 @@ export default async function BrandAnalyticsPage({
   const todayStartUTC = getISTDayStartUTC();
 
   const [dailyRows, buttonRows, sourceRows, tapsToday, recentEvents] = await Promise.all([
-    Event.aggregate<{ _id: string; count: number }>([
+    Event.aggregate<{ _id: string; total: number; nfc: number; qr: number }>([
       { $match: { brandId, type: "tap", createdAt: { $gte: rangeStart } } },
       {
         $group: {
@@ -50,7 +50,9 @@ export default async function BrandAnalyticsPage({
               timezone: ASIA_KOLKATA_TZ,
             },
           },
-          count: { $sum: 1 },
+          total: { $sum: 1 },
+          nfc: { $sum: { $cond: [{ $eq: ["$source", "nfc"] }, 1, 0] } },
+          qr: { $sum: { $cond: [{ $eq: ["$source", "qr"] }, 1, 0] } },
         },
       },
     ]),
@@ -74,12 +76,17 @@ export default async function BrandAnalyticsPage({
       .lean(),
   ]);
 
-  const dailyMap = new Map(dailyRows.map((r) => [r._id, r.count]));
-  const dailyTaps = dateKeys.map((date) => ({
-    date,
-    label: formatShortISTDay(date),
-    taps: dailyMap.get(date) ?? 0,
-  }));
+  const dailyMap = new Map(dailyRows.map((r) => [r._id, r]));
+  const dailyTaps = dateKeys.map((date) => {
+    const row = dailyMap.get(date);
+    return {
+      date,
+      label: formatShortISTDay(date),
+      taps: row?.total ?? 0,
+      nfc: row?.nfc ?? 0,
+      qr: row?.qr ?? 0,
+    };
+  });
 
   const countMap = new Map(buttonRows.map((r) => [r._id, r.count]));
   const sourceMap = new Map(sourceRows.map((r) => [r._id, r.count]));
@@ -90,17 +97,17 @@ export default async function BrandAnalyticsPage({
   const qrTaps = sourceMap.get("qr") ?? 0;
 
   const sourceSplit = [
-    { name: "NFC", value: nfcTaps, color: "#0f172a" },
-    { name: "QR", value: qrTaps, color: "#2563eb" },
+    { name: "NFC", value: nfcTaps, color: "#0044ff" },
+    { name: "QR", value: qrTaps, color: "#22c55e" },
     {
       name: "Other",
       value: (sourceMap.get("direct") ?? 0) + (sourceMap.get("unknown") ?? 0),
-      color: "#94a3b8",
+      color: "#64748b",
     },
   ];
 
   const buttonCounts = [
-    { key: "review_click", label: "Rate us on Google", count: reviewClicks },
+    { key: "review_click", label: "Review on Google", count: reviewClicks },
     { key: "save_contact", label: "Save Contact", count: countMap.get("save_contact") ?? 0 },
     { key: "call_click", label: "Call", count: countMap.get("call_click") ?? 0 },
     { key: "whatsapp_click", label: "WhatsApp", count: countMap.get("whatsapp_click") ?? 0 },
@@ -114,28 +121,30 @@ export default async function BrandAnalyticsPage({
         <div>
           <Link
             href="/admin"
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to brands
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">{brand.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              {brand.name} <span className="font-normal text-slate-500">— Analytics</span>
+            </h1>
             <span
               className={
                 brand.status === "active"
-                  ? "inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200"
-                  : "inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-amber-200"
+                  ? "inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 ring-1 ring-emerald-500/30"
+                  : "inline-flex rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-400 ring-1 ring-amber-500/30"
               }
             >
               {brand.status}
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium capitalize text-slate-600">
+            <span className="rounded-full border border-[#2a3242] bg-[#131720] px-2.5 py-0.5 text-xs font-medium capitalize text-slate-300">
               {brand.mode} mode
             </span>
           </div>
           {brand.standPlacement && (
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-400">
               Stand placement: {brand.standPlacement}
             </p>
           )}
@@ -143,31 +152,41 @@ export default async function BrandAnalyticsPage({
 
         <Link
           href={`/admin/brands/${brand.publicId}/edit`}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a3242] bg-[#131720] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-[#3b465c] hover:bg-[#181d28] hover:text-white"
         >
-          <Pencil className="h-4 w-4" />
+          <Pencil className="h-4 w-4 text-slate-400" />
           Edit Brand
         </Link>
       </div>
 
       {/* Summary KPI cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Total Taps</div>
-          <div className="mt-1 text-3xl font-bold text-slate-900">{totalTaps}</div>
+        <div className="rounded-2xl border border-[#232a38] bg-[#131720] p-5">
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            Total Taps
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-white">{totalTaps}</div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Taps Today (IST)</div>
-          <div className="mt-1 text-3xl font-bold text-slate-900">{tapsToday}</div>
+        <div className="rounded-2xl border border-[#232a38] bg-[#131720] p-5">
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            Taps Today (IST)
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-emerald-400">{tapsToday}</div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">Google Review Clicks</div>
-          <div className="mt-1 text-3xl font-bold text-slate-900">{reviewClicks}</div>
+        <div className="rounded-2xl border border-[#232a38] bg-[#131720] p-5">
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            Google Review Clicks
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-[#60a5fa]">{reviewClicks}</div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div className="text-xs font-medium text-slate-500">NFC / QR Split</div>
-          <div className="mt-1 text-2xl font-bold text-slate-900">
-            {nfcTaps} <span className="text-sm font-normal text-slate-400">/</span> {qrTaps}
+        <div className="rounded-2xl border border-[#232a38] bg-[#131720] p-5">
+          <div className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            NFC / QR Split
+          </div>
+          <div className="mt-1.5 text-2xl font-bold text-white">
+            <span className="text-[#60a5fa]">{nfcTaps}</span>{" "}
+            <span className="text-sm font-normal text-slate-500">/</span>{" "}
+            <span className="text-emerald-400">{qrTaps}</span>
           </div>
         </div>
       </div>

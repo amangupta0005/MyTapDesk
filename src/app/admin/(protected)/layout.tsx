@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Plus, QrCode } from "lucide-react";
+import { Plus } from "lucide-react";
 import { isAuthenticatedServer } from "@/lib/auth";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 
@@ -15,39 +15,46 @@ export default async function ProtectedAdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link
-            href="/admin"
-            className="flex items-center gap-2 text-base font-semibold text-slate-900"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
-              <QrCode className="h-4 w-4" />
-            </span>
-            <span>Review Stand Admin</span>
-          </Link>
-
-          <nav className="flex items-center gap-2">
+    <div className="min-h-screen bg-[#0b0d12] text-slate-100">
+      <header className="sticky top-0 z-20 border-b border-[#232a38] bg-[#0b0d12]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-6">
             <Link
               href="/admin"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              className="flex items-center gap-2.5 transition hover:opacity-90"
             >
-              Brands
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo-dark.png"
+                alt="MyTapDesk"
+                className="h-9 w-auto object-contain"
+              />
             </Link>
+
+            <nav className="hidden items-center gap-1 sm:flex">
+              <Link
+                href="/admin"
+                className="rounded-lg border border-[#232a38] bg-[#131720] px-3 py-1.5 text-sm font-medium text-white transition hover:border-[#334155] hover:bg-[#181d28]"
+              >
+                Brands
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2.5">
             <Link
               href="/admin/brands/new"
-              className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0044ff] px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-[#0044ff]/25 transition hover:bg-[#1a56ff]"
             >
               <Plus className="h-4 w-4" />
-              New Brand
+              <span>New Brand</span>
             </Link>
             <LogoutButton />
-          </nav>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6">{children}</main>
     </div>
   );
 }

@@ -33,20 +33,20 @@ const EVENT_LABELS: Record<string, string> = {
 };
 
 const EVENT_BADGE_STYLES: Record<string, string> = {
-  tap: "bg-slate-900 text-white",
-  page_view: "bg-slate-100 text-slate-700 ring-1 ring-slate-200",
-  review_click: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
-  save_contact: "bg-violet-50 text-violet-700 ring-1 ring-violet-200",
-  call_click: "bg-amber-50 text-amber-800 ring-1 ring-amber-200",
-  whatsapp_click: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-  instagram_click: "bg-pink-50 text-pink-700 ring-1 ring-pink-200",
+  tap: "bg-[#0044ff]/20 text-[#60a5fa] ring-1 ring-[#0044ff]/40",
+  page_view: "bg-slate-500/15 text-slate-300 ring-1 ring-slate-500/30",
+  review_click: "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30",
+  save_contact: "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30",
+  call_click: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30",
+  whatsapp_click: "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30",
+  instagram_click: "bg-pink-500/15 text-pink-300 ring-1 ring-pink-500/30",
 };
 
 const SOURCE_BADGE_STYLES: Record<string, string> = {
-  nfc: "bg-slate-900 text-white",
-  qr: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
-  direct: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
-  unknown: "bg-slate-100 text-slate-500 ring-1 ring-slate-200",
+  nfc: "bg-[#0044ff] text-white",
+  qr: "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40",
+  direct: "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30",
+  unknown: "bg-[#181d28] text-slate-400 ring-1 ring-[#2a3242]",
 };
 
 export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
@@ -61,11 +61,11 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
     key === "all" ? events.length : events.filter((ev) => ev.type === key).length;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-      <div className="border-b border-slate-200 px-5 py-4 space-y-3">
+    <div className="overflow-hidden rounded-2xl border border-[#232a38] bg-[#131720]">
+      <div className="space-y-3 border-b border-[#232a38] px-5 py-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Recent Events</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-semibold text-white">Recent Activity</h2>
+          <p className="text-xs text-slate-400">
             Latest 50 events for this brand (Asia/Kolkata time)
           </p>
         </div>
@@ -82,8 +82,8 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
                 onClick={() => setSelectedType(tab.key)}
                 className={
                   active
-                    ? "inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3 py-1 text-xs font-medium text-white transition"
-                    : "inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                    ? "inline-flex items-center gap-1.5 rounded-full bg-[#0044ff] px-3 py-1 text-xs font-medium text-white transition"
+                    : "inline-flex items-center gap-1.5 rounded-full border border-[#2a3242] bg-[#0b0d12] px-3 py-1 text-xs font-medium text-slate-400 transition hover:border-[#3b465c] hover:text-white"
                 }
               >
                 <span>{tab.label}</span>
@@ -91,7 +91,7 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
                   className={
                     active
                       ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold"
-                      : "rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500"
+                      : "rounded-full bg-[#181d28] px-1.5 py-0.5 text-[10px] font-semibold text-slate-400"
                   }
                 >
                   {count}
@@ -103,14 +103,14 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="p-8 text-center text-sm text-slate-400">
+        <div className="p-8 text-center text-sm text-slate-500">
           No {selectedType === "all" ? "" : `${EVENT_LABELS[selectedType] ?? selectedType} `}
           events recorded for this brand yet.
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-[#232a38] bg-[#0f131b] text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="w-12 px-4 py-3">#</th>
                 <th className="px-4 py-3">Event Type</th>
@@ -120,17 +120,17 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
                 <th className="px-4 py-3">Time (IST)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#1e2533]">
               {filtered.map((ev, index) => (
-                <tr key={ev._id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 text-xs font-mono text-slate-400">
+                <tr key={ev._id} className="transition hover:bg-[#181d28]/70">
+                  <td className="px-4 py-3 font-mono text-xs text-slate-500">
                     {index + 1}
                   </td>
                   <td className="px-4 py-3">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${
                         EVENT_BADGE_STYLES[ev.type] ??
-                        "bg-slate-100 text-slate-700 ring-1 ring-slate-200"
+                        "bg-slate-500/15 text-slate-300 ring-1 ring-slate-500/30"
                       }`}
                     >
                       {EVENT_LABELS[ev.type] ?? ev.type}
@@ -140,19 +140,19 @@ export function RecentEventsTable({ events }: { events: RecentEventRow[] }) {
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
                         SOURCE_BADGE_STYLES[ev.source] ??
-                        "bg-slate-100 text-slate-500 ring-1 ring-slate-200"
+                        "bg-[#181d28] text-slate-400 ring-1 ring-[#2a3242]"
                       }`}
                     >
                       {ev.source}
                     </span>
                   </td>
-                  <td className="px-4 py-3 capitalize text-slate-700">
+                  <td className="px-4 py-3 capitalize text-slate-300">
                     {ev.deviceType}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                  <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-400">
                     {ev.dateIST}
                   </td>
-                  <td className="px-4 py-3 text-xs font-medium text-slate-700 whitespace-nowrap">
+                  <td className="px-4 py-3 whitespace-nowrap text-xs font-medium text-slate-200">
                     {ev.timeIST}
                   </td>
                 </tr>

@@ -2,7 +2,7 @@
 
 import { useState, useRef, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, BarChart3, CheckCircle2, Upload, X } from "lucide-react";
+import { ArrowLeft, BarChart3, CheckCircle2, Lock, Upload, X } from "lucide-react";
 import { BrandShareCard } from "./BrandShareCard";
 
 export interface BrandFormValues {
@@ -28,6 +28,9 @@ interface BrandFormProps {
   baseUrl?: string;
 }
 
+const inputCls =
+  "w-full rounded-xl border border-[#2a3242] bg-[#0b0d12] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#0044ff] focus:ring-2 focus:ring-[#0044ff]/25";
+
 export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [name, setName] = useState(initialValues?.name ?? "");
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
@@ -39,7 +42,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [instagramUrl, setInstagramUrl] = useState(initialValues?.instagramUrl ?? "");
   const [email, setEmail] = useState(initialValues?.email ?? "");
   const [address, setAddress] = useState(initialValues?.address ?? "");
-  const [themeColor, setThemeColor] = useState(initialValues?.themeColor ?? "#1a73e8");
+  const [themeColor, setThemeColor] = useState(initialValues?.themeColor ?? "#0044ff");
   const [standPlacement, setStandPlacement] = useState(initialValues?.standPlacement ?? "");
   const [redirectMode, setRedirectMode] = useState<"direct" | "profile">(
     initialValues?.mode ?? "profile"
@@ -160,7 +163,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   function renderFieldError(field: string) {
     const msgs = fieldErrors[field];
     if (!msgs || msgs.length === 0) return null;
-    return <p className="mt-1 text-xs text-red-600">{msgs[0]}</p>;
+    return <p className="mt-1 text-xs text-red-400">{msgs[0]}</p>;
   }
 
   return (
@@ -169,29 +172,42 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
         <div>
           <Link
             href="/admin"
-            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
+            className="mb-1 inline-flex items-center gap-1 text-xs font-medium text-slate-400 transition hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to brands
           </Link>
-          <h1 className="text-2xl font-bold text-slate-900">
-            {mode === "create" ? "Add New Brand" : `Edit ${initialValues?.name ?? "Brand"}`}
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              {mode === "create" ? "Add New Brand" : `Edit ${initialValues?.name ?? "Brand"}`}
+            </h1>
+            {mode === "edit" && (
+              <span
+                className={
+                  status === "active"
+                    ? "inline-flex rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 ring-1 ring-emerald-500/30"
+                    : "inline-flex rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-400 ring-1 ring-amber-500/30"
+                }
+              >
+                {status}
+              </span>
+            )}
+          </div>
         </div>
 
         {savedBrand && (
           <Link
             href={`/admin/brands/${savedBrand.publicId}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a3242] bg-[#131720] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-[#3b465c] hover:bg-[#181d28] hover:text-white"
           >
-            <BarChart3 className="h-4 w-4" />
+            <BarChart3 className="h-4 w-4 text-[#60a5fa]" />
             View Analytics
           </Link>
         )}
       </div>
 
       {justSaved && savedBrand && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>
             Brand saved successfully! Use the links and downloadable QR code below.
@@ -210,21 +226,21 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-6"
+        className="space-y-6 rounded-2xl border border-[#232a38] bg-[#131720] p-6"
       >
         {formError && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
             {formError}
           </div>
         )}
 
         <section className="space-y-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Required Details
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Brand Name *
               </label>
               <input
@@ -245,23 +261,29 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                   }
                 }}
                 placeholder="e.g. Chai & Co. Cafe"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("name")}
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Custom URL Name / Slug {savedBrand?.slug ? "(locked permanently)" : "(optional, set once)"}
+              <label className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-slate-300">
+                <span>
+                  Custom URL Name / Slug{" "}
+                  <span className="text-xs font-normal text-slate-500">
+                    {savedBrand?.slug ? "(locked permanently)" : "(optional, set once)"}
+                  </span>
+                </span>
+                {savedBrand?.slug && <Lock className="h-3.5 w-3.5 text-slate-500" />}
               </label>
               <div
-                className={`flex items-center overflow-hidden rounded-lg border border-slate-300 ${
+                className={`flex items-center overflow-hidden rounded-xl border border-[#2a3242] ${
                   savedBrand?.slug
-                    ? "bg-slate-100 text-slate-500"
-                    : "bg-white focus-within:border-slate-900 focus-within:ring-2 focus-within:ring-slate-900/10"
+                    ? "bg-[#0f131b] text-slate-500"
+                    : "bg-[#0b0d12] focus-within:border-[#0044ff] focus-within:ring-2 focus-within:ring-[#0044ff]/25"
                 }`}
               >
-                <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500 whitespace-nowrap">
+                <span className="border-r border-[#232a38] bg-[#181d28] px-3 py-2.5 text-xs font-mono text-slate-400 whitespace-nowrap">
                   /b/ &amp; /r/
                 </span>
                 <input
@@ -278,21 +300,21 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                     );
                   }}
                   placeholder="your-brand-name"
-                  className="w-full px-3 py-2 text-sm font-mono outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
+                  className="w-full bg-transparent px-3 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none disabled:cursor-not-allowed disabled:text-slate-500"
                 />
               </div>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1.5 text-xs text-slate-500">
                 {savedBrand?.slug ? (
                   <>
-                    Locked permanently to <code>{savedBrand.slug}</code> so your Brand Page, NFC
-                    tags, and printed QR codes never break.
+                    Locked permanently to <code className="text-slate-300">{savedBrand.slug}</code> so
+                    your Brand Page, NFC tags, and printed QR codes never break.
                   </>
                 ) : (
                   <>
                     Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
                     NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
-                    and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).
-                    <strong> Once saved, it cannot be changed.</strong>
+                    and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).{" "}
+                    <strong className="text-slate-300">Once saved, it cannot be changed.</strong>
                   </>
                 )}
               </p>
@@ -300,7 +322,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Phone Number (India) *
               </label>
               <input
@@ -309,13 +331,13 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="9876543210 or +919876543210"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("phone")}
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 WhatsApp Number (India) *
               </label>
               <input
@@ -324,13 +346,13 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="9876543210 or +919876543210"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("whatsapp")}
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Google Review Link (https:// Google domain) *
               </label>
               <input
@@ -339,25 +361,25 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={googleReviewUrl}
                 onChange={(e) => setGoogleReviewUrl(e.target.value)}
                 placeholder="https://g.page/r/your-place-id/review"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("googleReviewUrl")}
             </div>
           </div>
         </section>
 
-        <section className="space-y-4 border-t border-slate-100 pt-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <section className="space-y-4 border-t border-[#232a38] pt-6">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Optional Details
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Brand Logo (Upload file or paste https:// URL)
               </label>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                 {logoUrl && (
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#2a3242] bg-[#0b0d12]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={logoUrl}
@@ -368,7 +390,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                       type="button"
                       onClick={() => setLogoUrl("")}
                       title="Remove logo"
-                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/80 text-white hover:bg-slate-900"
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/80 text-white hover:bg-black"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -376,7 +398,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 )}
 
                 <div className="flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -388,12 +410,12 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                       type="button"
                       disabled={uploadingLogo}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#2a3242] bg-[#181d28] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-[#3b465c] hover:bg-[#1f2635] hover:text-white disabled:opacity-60"
                     >
-                      <Upload className="h-4 w-4" />
+                      <Upload className="h-4 w-4 text-[#60a5fa]" />
                       {uploadingLogo ? "Uploading..." : "Upload Logo"}
                     </button>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       PNG, JPG, WEBP or GIF · Max 1 MB
                     </span>
                   </div>
@@ -403,16 +425,16 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                     value={logoUrl}
                     onChange={(e) => setLogoUrl(e.target.value)}
                     placeholder="Or paste https://example.com/logo.png"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                    className={inputCls}
                   />
-                  {logoError && <p className="text-xs text-red-600">{logoError}</p>}
+                  {logoError && <p className="text-xs text-red-400">{logoError}</p>}
                   {renderFieldError("logoUrl")}
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Instagram Link (https://)
               </label>
               <input
@@ -420,13 +442,13 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={instagramUrl}
                 onChange={(e) => setInstagramUrl(e.target.value)}
                 placeholder="https://instagram.com/yourbrand"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("instagramUrl")}
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Email
               </label>
               <input
@@ -434,13 +456,13 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="hello@yourbrand.com"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("email")}
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Stand Placement
               </label>
               <input
@@ -448,13 +470,35 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={standPlacement}
                 onChange={(e) => setStandPlacement(e.target.value)}
                 placeholder="e.g. Reception Desk / Billing Counter"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("standPlacement")}
             </div>
 
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
+                Theme Colour
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={/^#[0-9a-fA-F]{6}$/.test(themeColor) ? themeColor : "#0044ff"}
+                  onChange={(e) => setThemeColor(e.target.value)}
+                  className="h-10 w-12 cursor-pointer rounded-xl border border-[#2a3242] bg-[#0b0d12] p-0.5"
+                />
+                <input
+                  type="text"
+                  value={themeColor}
+                  onChange={(e) => setThemeColor(e.target.value)}
+                  placeholder="#0044ff"
+                  className={`${inputCls} font-mono`}
+                />
+              </div>
+              {renderFieldError("themeColor")}
+            </div>
+
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Address
               </label>
               <input
@@ -462,48 +506,26 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Shop 4, MG Road, Bengaluru"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               />
               {renderFieldError("address")}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
-                Theme Colour
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={/^#[0-9a-fA-F]{6}$/.test(themeColor) ? themeColor : "#1a73e8"}
-                  onChange={(e) => setThemeColor(e.target.value)}
-                  className="h-9 w-12 cursor-pointer rounded-lg border border-slate-300 bg-white p-0.5"
-                />
-                <input
-                  type="text"
-                  value={themeColor}
-                  onChange={(e) => setThemeColor(e.target.value)}
-                  placeholder="#1a73e8"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
-                />
-              </div>
-              {renderFieldError("themeColor")}
             </div>
           </div>
         </section>
 
-        <section className="space-y-4 border-t border-slate-100 pt-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        <section className="space-y-4 border-t border-[#232a38] pt-6">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Settings
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Redirect Mode
               </label>
               <select
                 value={redirectMode}
                 onChange={(e) => setRedirectMode(e.target.value as "direct" | "profile")}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               >
                 <option value="profile">Profile page (/b/[id] with review + actions)</option>
                 <option value="direct">Direct (straight to Google Review link)</option>
@@ -511,13 +533,13 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-sm font-medium text-slate-300">
                 Status
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as "active" | "paused")}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+                className={inputCls}
               >
                 <option value="active">Active</option>
                 <option value="paused">Paused (shows unavailable page)</option>
@@ -526,17 +548,17 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
           </div>
         </section>
 
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
+        <div className="flex items-center justify-end gap-3 border-t border-[#232a38] pt-5">
           <Link
             href="/admin"
-            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-[#2a3242] bg-[#181d28] px-4 py-2 text-sm font-medium text-slate-300 transition hover:bg-[#1f2635] hover:text-white"
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-xl bg-[#0044ff] px-5 py-2 text-sm font-semibold text-white shadow-sm shadow-[#0044ff]/25 transition hover:bg-[#1a56ff] disabled:opacity-60"
           >
             {submitting
               ? "Saving..."

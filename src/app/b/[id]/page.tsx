@@ -40,7 +40,7 @@ export default async function BrandProfilePage({
     redirect(brand.googleReviewUrl);
   }
 
-  const themeColor = brand.themeColor || "#1a73e8";
+  const themeColor = brand.themeColor || "#0044ff";
   const initials = brand.name
     .split(/\s+/)
     .slice(0, 2)
@@ -48,10 +48,11 @@ export default async function BrandProfilePage({
     .join("");
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-md">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#f1f5f9] px-4 py-8 text-slate-900">
+      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5">
+        {/* Signature brand color accent bar */}
         <div
-          className="h-2 w-full"
+          className="h-1.5 w-full"
           style={{ backgroundColor: themeColor }}
           aria-hidden="true"
         />
@@ -69,8 +70,7 @@ export default async function BrandProfilePage({
               </div>
             ) : (
               <div
-                className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl text-2xl font-bold text-white shadow-xs"
-                style={{ backgroundColor: themeColor }}
+                className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-2xl font-bold text-slate-900 shadow-xs"
               >
                 {initials || "B"}
               </div>
@@ -100,6 +100,17 @@ export default async function BrandProfilePage({
             phone={brand.phone}
             whatsapp={brand.whatsapp}
             instagramUrl={brand.instagramUrl}
+          />
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50/80 px-4 py-3">
+          <span className="text-[11px] font-medium text-slate-400">Powered by</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-light.png"
+            alt="MyTapDesk"
+            className="h-5 w-auto object-contain opacity-90"
           />
         </div>
       </div>

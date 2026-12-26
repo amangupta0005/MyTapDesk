@@ -38,15 +38,26 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white">
-            <Lock className="h-6 w-6" />
-          </div>
-          <h1 className="text-xl font-semibold text-slate-900">Admin Sign In</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            NFC Google Review Stand Dashboard
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0b0d12] px-4 py-12">
+      {/* Subtle electric blue glow */}
+      <div
+        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#0044ff]/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative w-full max-w-sm rounded-2xl border border-[#232a38] bg-[#131720] p-8 shadow-2xl">
+        <div className="mb-7 flex flex-col items-center text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-dark.png"
+            alt="MyTapDesk"
+            className="mb-4 h-16 w-auto object-contain"
+          />
+          <h1 className="text-xl font-semibold tracking-tight text-white">
+            Admin Sign In
+          </h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Manage your NFC &amp; QR review stands
           </p>
         </div>
 
@@ -54,8 +65,9 @@ export default function AdminLoginPage() {
           <div>
             <label
               htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-slate-700"
+              className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-slate-400"
             >
+              <Lock className="h-3.5 w-3.5" />
               Admin Password
             </label>
             <input
@@ -65,13 +77,13 @@ export default function AdminLoginPage() {
               autoFocus
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
+              placeholder="Enter admin password"
+              className="w-full rounded-xl border border-[#2a3242] bg-[#0b0d12] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-[#0044ff] focus:ring-2 focus:ring-[#0044ff]/25"
             />
           </div>
 
           {error && (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
               {error}
             </p>
           )}
@@ -79,7 +91,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="w-full rounded-xl bg-[#0044ff] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0044ff]/20 transition hover:bg-[#1a56ff] disabled:opacity-60"
           >
             {submitting ? "Signing in..." : "Sign in"}
           </button>

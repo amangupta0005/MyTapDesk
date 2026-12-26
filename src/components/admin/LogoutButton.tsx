@@ -24,10 +24,10 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a3242] bg-[#131720] px-3 py-1.5 text-sm font-medium text-slate-300 transition hover:border-[#3b465c] hover:bg-[#181d28] hover:text-white disabled:opacity-50"
     >
       <LogOut className="h-4 w-4" />
-      {loading ? "Signing out..." : "Logout"}
+      <span className="hidden sm:inline">{loading ? "Signing out..." : "Logout"}</span>
     </button>
   );
 }

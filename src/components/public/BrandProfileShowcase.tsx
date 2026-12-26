@@ -33,6 +33,71 @@ interface BrandProfileShowcaseProps {
   instagramUrl?: string;
 }
 
+function playCardFlipSound(toBack: boolean) {
+  try {
+    if (typeof window === "undefined") return;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // 1. Soft filtered noise "paper/card whoosh"
+    const duration = 0.14;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.8, now);
+    filter.frequency.setValueAtTime(toBack ? 650 : 1200, now);
+    filter.frequency.exponentialRampToValueAtTime(toBack ? 1800 : 520, now + duration);
+
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + duration);
+
+    // 2. Subtle crisp "snap/tap" tone
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(toBack ? 240 : 320, now);
+    osc.frequency.exponentialRampToValueAtTime(toBack ? 420 : 190, now + 0.06);
+
+    const oscGain = ctx.createGain();
+    oscGain.gain.setValueAtTime(0.001, now);
+    oscGain.gain.linearRampToValueAtTime(0.04, now + 0.01);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.085);
+
+    setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 250);
+  } catch {
+    // Never break card flip if Web Audio is unavailable/blocked
+  }
+}
+
 function sendQuickTrack(publicId: string, type: "review_click" | "call_click", source: string) {
   try {
     const payload = JSON.stringify({ publicId, type, source });
@@ -241,7 +306,10 @@ export function BrandProfileShowcase({
             {/* Flip trigger button */}
             <button
               type="button"
-              onClick={() => setFlipped(true)}
+              onClick={() => {
+                playCardFlipSound(true);
+                setFlipped(true);
+              }}
               aria-label="Tap to flip card"
               title="Tap to flip"
               className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#2a3242] bg-[#181d28]/85 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur transition hover:border-[#0044ff]/60 hover:text-white active:scale-[0.95]"
@@ -328,7 +396,10 @@ export function BrandProfileShowcase({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setFlipped(false)}
+                    onClick={() => {
+                      playCardFlipSound(false);
+                      setFlipped(false);
+                    }}
                     className="inline-flex items-center gap-1 rounded-full border border-[#2a3242] bg-[#181d28] px-3 py-1 text-xs font-medium text-slate-200 transition hover:bg-[#1f2635] active:scale-[0.95]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -452,7 +523,11 @@ export function BrandProfileShowcase({
         {quickTiles}
         <button
           type="button"
-          onClick={() => setFlipped((prev) => !prev)}
+          onClick={() => {
+            const next = !flipped;
+            playCardFlipSound(next);
+            setFlipped(next);
+          }}
           className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#2a3242] bg-[#181d28] px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:bg-[#1f2635] hover:text-white active:scale-[0.96]"
         >
           <RotateCw className="h-3 w-3" />

@@ -26,13 +26,13 @@ export default async function ProtectedAdminLayout({
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-dark.png"
+                src="/images/logo-dark.png?v=2"
                 alt="MyTapDesk"
-                className="logo-for-dark h-9 w-auto object-contain"
+                className="logo-for-dark h-7 w-auto object-contain"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-light.png"
+                src="/images/logo-light.png?v=2"
                 alt="MyTapDesk"
                 className="logo-for-light h-7 w-auto object-contain"
               />

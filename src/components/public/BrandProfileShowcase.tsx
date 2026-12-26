@@ -299,13 +299,13 @@ export function BrandProfileShowcase({
               <span className="text-[11px] font-medium text-slate-400">Powered by</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-dark.png"
+                src="/images/logo-dark.png?v=2"
                 alt="MyTapDesk"
-                className="logo-for-dark h-7 w-auto object-contain opacity-95"
+                className="logo-for-dark h-5 w-auto object-contain opacity-95"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-light.png"
+                src="/images/logo-light.png?v=2"
                 alt="MyTapDesk"
                 className="logo-for-light h-5 w-auto object-contain opacity-95"
               />
@@ -428,13 +428,13 @@ export function BrandProfileShowcase({
               <span className="text-[11px] font-medium text-slate-400">Powered by</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-dark.png"
+                src="/images/logo-dark.png?v=2"
                 alt="MyTapDesk"
-                className="logo-for-dark h-7 w-auto object-contain opacity-95"
+                className="logo-for-dark h-5 w-auto object-contain opacity-95"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/logo-light.png"
+                src="/images/logo-light.png?v=2"
                 alt="MyTapDesk"
                 className="logo-for-light h-5 w-auto object-contain opacity-95"
               />

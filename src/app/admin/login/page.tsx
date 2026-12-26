@@ -53,13 +53,13 @@ export default function AdminLoginPage() {
         <div className="mb-7 flex flex-col items-center text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-dark.png"
+            src="/images/logo-dark.png?v=2"
             alt="MyTapDesk"
-            className="logo-for-dark mb-4 h-16 w-auto object-contain"
+            className="logo-for-dark mb-4 h-12 w-auto object-contain"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/logo-light.png"
+            src="/images/logo-light.png?v=2"
             alt="MyTapDesk"
             className="logo-for-light mb-4 h-12 w-auto object-contain"
           />

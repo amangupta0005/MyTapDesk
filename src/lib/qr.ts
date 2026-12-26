@@ -8,7 +8,7 @@ import QRCode from "qrcode";
 export async function generateBrandedQrDataUrl(
   targetUrl: string,
   size: number = 512,
-  logoSrc: string = "/images/logo-light.png"
+  logoSrc: string = "/images/logo-light.png?v=2"
 ): Promise<string> {
   if (typeof document === "undefined") {
     return QRCode.toDataURL(targetUrl, {

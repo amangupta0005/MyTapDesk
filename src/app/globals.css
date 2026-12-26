@@ -278,4 +278,34 @@ html.light .mtd-glass-footer {
     opacity: 1 !important;
     animation: none !important;
   }
+  .mtd-flip-inner {
+    transition: none !important;
+  }
+}
+
+/* 3D Front-to-Back Flip Card for /b/[id] */
+.mtd-flip-scene {
+  perspective: 1400px;
+}
+
+.mtd-flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mtd-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.mtd-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mtd-flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
 }

@@ -308,7 +308,7 @@ export function BrandProfileShowcase({
               <img
                 src="/images/logo-light.png"
                 alt="MyTapDesk"
-                className="logo-for-light h-7 w-auto object-contain opacity-95"
+                className="logo-for-light h-5 w-auto object-contain opacity-95"
               />
             </div>
           </div>
@@ -437,7 +437,7 @@ export function BrandProfileShowcase({
               <img
                 src="/images/logo-light.png"
                 alt="MyTapDesk"
-                className="logo-for-light h-7 w-auto object-contain opacity-95"
+                className="logo-for-light h-5 w-auto object-contain opacity-95"
               />
             </div>
           </div>

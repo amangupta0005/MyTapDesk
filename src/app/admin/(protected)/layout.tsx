@@ -34,7 +34,7 @@ export default async function ProtectedAdminLayout({
               <img
                 src="/images/logo-light.png"
                 alt="MyTapDesk"
-                className="logo-for-light h-9 w-auto object-contain"
+                className="logo-for-light h-7 w-auto object-contain"
               />
             </Link>
 

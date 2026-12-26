@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
           <img
             src="/images/logo-light.png"
             alt="MyTapDesk"
-            className="logo-for-light mb-4 h-16 w-auto object-contain"
+            className="logo-for-light mb-4 h-12 w-auto object-contain"
           />
           <h1 className="text-xl font-semibold tracking-tight text-white">
             Admin Sign In

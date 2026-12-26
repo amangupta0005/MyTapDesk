@@ -2,12 +2,13 @@
 
 import { useState, useRef, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, BarChart3, CheckCircle2, Upload, X } from "lucide-react";
+import { ArrowLeft, BarChart3, CheckCircle2, Lock, LockOpen, Upload, X } from "lucide-react";
 import { BrandShareCard } from "./BrandShareCard";
 
 export interface BrandFormValues {
   publicId?: string;
   slug?: string;
+  slugLocked?: boolean;
   name: string;
   phone: string;
   whatsapp: string;
@@ -34,6 +35,8 @@ const inputCls =
 export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
   const [name, setName] = useState(initialValues?.name ?? "");
   const [slug, setSlug] = useState(initialValues?.slug ?? "");
+  const [slugLocked, setSlugLocked] = useState(Boolean(initialValues?.slugLocked));
+  const [togglingLock, setTogglingLock] = useState(false);
   const [slugTouched, setSlugTouched] = useState(Boolean(initialValues?.slug));
   const [phone, setPhone] = useState(initialValues?.phone ?? "");
   const [whatsapp, setWhatsapp] = useState(initialValues?.whatsapp ?? "");
@@ -112,7 +115,8 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
 
     const payload = {
       name,
-      slug,
+      ...(slugLocked ? {} : { slug }),
+      slugLocked,
       phone,
       whatsapp,
       googleReviewUrl,
@@ -150,6 +154,7 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
       const brand = data.brand;
       setSavedBrand({ publicId: brand.publicId, slug: brand.slug, name: brand.name });
       setSlug(brand.slug ?? "");
+      setSlugLocked(Boolean(brand.slugLocked));
       setPhone(brand.phone);
       setWhatsapp(brand.whatsapp);
       setJustSaved(true);
@@ -157,6 +162,55 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
       setFormError("Network error while saving brand.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleToggleSlugLock() {
+    if (!savedBrand?.publicId) {
+      // On unsaved create form, just toggle local state before saving.
+      setSlugLocked((prev) => !prev);
+      return;
+    }
+
+    const nextLocked = !slugLocked;
+    if (!nextLocked) {
+      const ok = window.confirm(
+        "This slug is marked as locked for printing. If QR codes or NFC tags were already printed/written with this slug, changing it will break them. Unlock anyway?"
+      );
+      if (!ok) return;
+    } else if (!slug.trim()) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        slug: ["Enter a slug before locking it for printing."],
+      }));
+      return;
+    }
+
+    setTogglingLock(true);
+    setFormError(null);
+    setFieldErrors({});
+    try {
+      const res = await fetch(`/api/admin/brands/${savedBrand.publicId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          nextLocked ? { slug, slugLocked: true } : { slugLocked: false }
+        ),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setFormError(data.error || "Failed to update slug lock");
+        if (data.fieldErrors) setFieldErrors(data.fieldErrors);
+        return;
+      }
+      const brand = data.brand;
+      setSlug(brand.slug ?? "");
+      setSlugLocked(Boolean(brand.slugLocked));
+      setSavedBrand({ publicId: brand.publicId, slug: brand.slug, name: brand.name });
+    } catch {
+      setFormError("Network error while updating slug lock.");
+    } finally {
+      setTogglingLock(false);
     }
   }
 
@@ -267,17 +321,59 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">
-                Custom URL Name / Slug{" "}
-                <span className="text-xs font-normal text-slate-500">(optional, editable anytime)</span>
-              </label>
-              <div className="flex items-center overflow-hidden rounded-xl border border-[#2a3242] bg-[#0b0d12] focus-within:border-[#0044ff] focus-within:ring-2 focus-within:ring-[#0044ff]/25">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <label className="flex items-center gap-2 text-sm font-medium text-slate-300">
+                  <span>Custom URL Name / Slug</span>
+                  {slugLocked ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-400 ring-1 ring-amber-500/30">
+                      <Lock className="h-3 w-3" />
+                      Locked for printing
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-400 ring-1 ring-emerald-500/30">
+                      <LockOpen className="h-3 w-3" />
+                      Unlocked (editable)
+                    </span>
+                  )}
+                </label>
+
+                <button
+                  type="button"
+                  disabled={togglingLock}
+                  onClick={handleToggleSlugLock}
+                  className={
+                    slugLocked
+                      ? "inline-flex items-center gap-1.5 rounded-lg border border-[#2a3242] bg-[#181d28] px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:bg-[#1f2635] hover:text-white disabled:opacity-50"
+                      : "inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-400 transition hover:bg-amber-500/20 disabled:opacity-50"
+                  }
+                >
+                  {slugLocked ? (
+                    <>
+                      <LockOpen className="h-3.5 w-3.5" />
+                      {togglingLock ? "Unlocking..." : "Unlock Slug"}
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="h-3.5 w-3.5" />
+                      {togglingLock ? "Locking..." : "Lock Slug for Printing"}
+                    </>
+                  )}
+                </button>
+              </div>
+              <div
+                className={`flex items-center overflow-hidden rounded-xl border border-[#2a3242] ${
+                  slugLocked
+                    ? "bg-[#0f131b] text-slate-500"
+                    : "bg-[#0b0d12] focus-within:border-[#0044ff] focus-within:ring-2 focus-within:ring-[#0044ff]/25"
+                }`}
+              >
                 <span className="border-r border-[#232a38] bg-[#181d28] px-3 py-2.5 text-xs font-mono text-slate-400 whitespace-nowrap">
                   /b/ &amp; /r/
                 </span>
                 <input
                   type="text"
                   value={slug}
+                  disabled={slugLocked}
                   onChange={(e) => {
                     setSlugTouched(true);
                     setSlug(
@@ -288,15 +384,25 @@ export function BrandForm({ mode, initialValues, baseUrl }: BrandFormProps) {
                     );
                   }}
                   placeholder="your-brand-name"
-                  className="w-full bg-transparent px-3 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none"
+                  className="w-full bg-transparent px-3 py-2.5 font-mono text-sm text-white placeholder-slate-500 outline-none disabled:cursor-not-allowed disabled:text-slate-500"
                 />
               </div>
               <p className="mt-1.5 text-xs text-slate-500">
-                Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
-                NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
-                and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).{" "}
-                If you change a slug that is already printed on a QR or written to an NFC stand,
-                remember to update that stand (or use the permanent ID <code>{savedBrand?.publicId || "publicId"}</code> on physical stands).
+                {slugLocked ? (
+                  <>
+                    Marked as sent for printing. Editing is disabled so QR codes and NFC stands
+                    pointing to <code className="text-slate-300">{slug || savedBrand?.publicId}</code>{" "}
+                    stay safe.
+                  </>
+                ) : (
+                  <>
+                    Used for Brand Page (<code>/b/{slug || savedBrand?.publicId || "your-brand-name"}</code>),
+                    NFC (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=nfc</code>),
+                    and QR (<code>/r/{slug || savedBrand?.publicId || "your-brand-name"}?s=qr</code>).{" "}
+                    Click <strong className="text-slate-300">Lock Slug for Printing</strong> when this
+                    brand is ready to print.
+                  </>
+                )}
               </p>
               {renderFieldError("slug")}
             </div>

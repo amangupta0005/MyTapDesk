@@ -171,6 +171,7 @@ const optionalSlug = z
 export const brandCreateSchema = z.object({
   name: z.string().trim().min(1, "Brand name is required").max(120),
   slug: optionalSlug,
+  slugLocked: z.boolean().optional(),
   phone: phoneSchema,
   whatsapp: phoneSchema,
   googleReviewUrl: googleReviewUrlSchema,

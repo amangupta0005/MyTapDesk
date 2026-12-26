@@ -26,6 +26,7 @@ export default async function EditBrandPage({
       initialValues={{
         publicId: brand.publicId,
         slug: brand.slug,
+        slugLocked: Boolean(brand.slugLocked),
         name: brand.name,
         phone: brand.phone,
         whatsapp: brand.whatsapp,

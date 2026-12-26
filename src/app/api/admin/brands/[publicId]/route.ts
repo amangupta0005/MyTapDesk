@@ -53,7 +53,7 @@ export async function PATCH(
     await connectToDatabase();
 
     const existing = await Brand.findOne({ publicId: publicId.toLowerCase() })
-      .select("slug")
+      .select("slug slugLocked")
       .lean();
     if (!existing) {
       return NextResponse.json({ error: "Brand not found" }, { status: 404 });
@@ -64,9 +64,25 @@ export async function PATCH(
     delete updateData.publicId;
     delete updateData._id;
 
-    // Clear optional fields that were explicitly passed as empty strings (including slug).
+    // Protect slug once explicitly locked for printing (unless explicitly unlocking with slugLocked: false).
+    const isUnlocking = parsed.data.slugLocked === false;
+    if (existing.slugLocked && !isUnlocking) {
+      if ("slug" in (body ?? {}) && parsed.data.slug !== existing.slug) {
+        return NextResponse.json(
+          {
+            error: "Slug is locked for printing. Unlock it explicitly before changing.",
+            fieldErrors: { slug: ["Slug is locked for printing. Click Unlock to change it."] },
+          },
+          { status: 400 }
+        );
+      }
+      delete updateData.slug;
+    }
+
+    // Clear optional fields that were explicitly passed as empty strings (only when slug isn't locked).
     const unset: Record<string, 1> = {};
     for (const key of ["slug", "logoUrl", "instagramUrl", "email", "address", "themeColor", "standPlacement"]) {
+      if (key === "slug" && existing.slugLocked && !isUnlocking) continue;
       if (key in (body ?? {}) && parsed.data[key as keyof typeof parsed.data] === undefined) {
         delete updateData[key];
         unset[key] = 1;

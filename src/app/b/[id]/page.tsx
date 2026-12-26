@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -7,6 +8,40 @@ import { UnavailableCard } from "@/components/public/UnavailableCard";
 import { BrandProfileActions } from "@/components/public/BrandProfileActions";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const key = id.trim().toLowerCase();
+  try {
+    await connectToDatabase();
+    const brand = await Brand.findOne({ $or: [{ publicId: key }, { slug: key }] })
+      .select("name logoUrl status")
+      .lean();
+    if (brand && brand.status === "active") {
+      const iconUrl = brand.logoUrl || "/images/logo-light.png";
+      return {
+        title: `${brand.name} — MyTapDesk`,
+        icons: {
+          icon: iconUrl,
+          apple: iconUrl,
+        },
+      };
+    }
+  } catch {
+    // Fall back to default metadata
+  }
+  return {
+    title: "MyTapDesk",
+    icons: {
+      icon: "/images/logo-light.png",
+      apple: "/images/logo-light.png",
+    },
+  };
+}
 
 export default async function BrandProfilePage({
   params,
@@ -81,8 +116,8 @@ export default async function BrandProfilePage({
             </h1>
 
             {brand.address && (
-              <p className="mt-1.5 flex items-center justify-center gap-1 text-xs text-slate-500">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <p className="mt-1.5 max-w-[290px] text-center text-xs leading-relaxed text-slate-500">
+                <MapPin className="mr-1 -mt-0.5 inline h-3.5 w-3.5 text-slate-400" />
                 <span>{brand.address}</span>
               </p>
             )}
